@@ -106,4 +106,81 @@ public class TournamentService {
         if (!tournament.getCreatedBy().getId().equals(currentUser.getId()) &&
                 !currentUser.getRole().name().equals("ADMIN")) {
             throw new RuntimeException("You can only update tournaments you created");
-}
+        }
+
+        // Update fields if provided
+        if (request.getName() != null && !request.getName().trim().isEmpty()) {
+            tournament.setName(request.getName());
+        }
+        if (request.getStartDate() != null) {
+            tournament.setStartDate(request.getStartDate());
+        }
+        if (request.getEndDate() != null) {
+            tournament.setEndDate(request.getEndDate());
+        }
+
+        Tournament updatedTournament = tournamentRepository.save(tournament);
+        return new TournamentResponse(updatedTournament);
+    }
+
+    /**
+     * Delete tournament
+     * @param id Tournament ID
+     */
+    public void deleteTournament(Long id) {
+        Tournament tournament = tournamentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + id));
+
+        // Validate that the current user is the creator or an admin
+        User currentUser = getCurrentUser();
+        if (!tournament.getCreatedBy().getId().equals(currentUser.getId()) &&
+                !currentUser.getRole().name().equals("ADMIN")) {
+            throw new RuntimeException("You can only delete tournaments you created");
+        }
+
+        // Check if tournament has participants (optional business rule)
+        Long participantCount = tournamentRepository.countParticipants(id);
+        if (participantCount > 0) {
+            throw new RuntimeException("Cannot delete tournament with existing participants");
+        }
+
+        tournamentRepository.delete(tournament);
+    }
+
+    /**
+     * Get tournaments by status
+     * @param status Tournament status
+     * @return List of tournaments with specified status
+     */
+    @Transactional(readOnly = true)
+    public List<TournamentResponse> getTournamentsByStatus(TournamentStatus status) {
+        LocalDate currentDate = LocalDate.now();
+        List<Tournament> tournaments;
+
+        switch (status) {
+            case UPCOMING:
+                tournaments = tournamentRepository.findUpcomingTournaments(currentDate);
+                break;
+            case ONGOING:
+                tournaments = tournamentRepository.findOngoingTournaments(currentDate);
+                break;
+            case PAST:
+                tournaments = tournamentRepository.findPastTournaments(currentDate);
+                break;
+            default:
+                tournaments = tournamentRepository.findAll();
+        }
+
+        return tournaments.stream()
+                .map(this::convertToResponseWithStats)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournaments created by current admin user
+     * @return List of tournaments created by current user
+     */
+    @Transactional(readOnly = true)
+    public List<TournamentResponse> getMyTournaments() {
+        User currentUser = getCurrentUser();
+        List<Tournament> tournaments = tournamentRepository.findByCreatedBy(currentUser);
