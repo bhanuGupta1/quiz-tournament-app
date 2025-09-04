@@ -231,3 +231,81 @@ public class OpenTDBService {
         return questions;
     }
 
+    /**
+     * Sports fallback questions
+     */
+    private List<OpenTDBQuestion> getSportsFallbackQuestions() {
+        List<OpenTDBQuestion> questions = new ArrayList<>();
+
+        questions.add(new OpenTDBQuestion("Sports", "multiple", "medium",
+                "How many players are there in a basketball team on court?",
+                "5", List.of("6", "7", "4")));
+
+        questions.add(new OpenTDBQuestion("Sports", "boolean", "easy",
+                "A soccer match consists of two halves.",
+                "True", List.of("False")));
+
+        return questions;
+    }
+
+    /**
+     * General knowledge fallback questions
+     */
+    private List<OpenTDBQuestion> getGeneralFallbackQuestions() {
+        List<OpenTDBQuestion> questions = new ArrayList<>();
+
+        questions.add(new OpenTDBQuestion("General Knowledge", "multiple", "medium",
+                "What is the capital of Australia?",
+                "Canberra", List.of("Sydney", "Melbourne", "Perth")));
+
+        questions.add(new OpenTDBQuestion("General Knowledge", "boolean", "easy",
+                "There are 7 continents on Earth.",
+                "True", List.of("False")));
+
+        questions.add(new OpenTDBQuestion("General Knowledge", "multiple", "hard",
+                "Which planet has the most moons?",
+                "Jupiter", List.of("Saturn", "Neptune", "Uranus")));
+
+        return questions;
+    }
+
+    /**
+     * Adjust difficulty for fallback questions
+     */
+    private void adjustDifficultyForFallback(List<OpenTDBQuestion> questions, String targetDifficulty) {
+        if (targetDifficulty != null) {
+            questions.forEach(q -> q.setDifficulty(targetDifficulty));
+        }
+    }
+
+    /**
+     * Get available categories for frontend
+     */
+    public Map<String, String> getAvailableCategories() {
+        Map<String, String> categories = new HashMap<>();
+        categories.put("general", "General Knowledge");
+        categories.put("science", "Science & Nature");
+        categories.put("history", "History");
+        categories.put("sports", "Sports");
+        categories.put("geography", "Geography");
+        categories.put("entertainment", "Entertainment");
+        categories.put("mathematics", "Mathematics");
+        categories.put("computer", "Computer Science");
+        categories.put("music", "Music");
+        categories.put("literature", "Literature");
+        return categories;
+    }
+
+    /**
+     * Test OpenTDB API connectivity
+     */
+    public boolean testApiConnectivity() {
+        try {
+            String url = OPENTDB_BASE_URL + "?amount=1";
+            OpenTDBResponse response = restTemplate.getForObject(url, OpenTDBResponse.class);
+            return response != null && response.isSuccessful();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+}
