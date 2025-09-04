@@ -184,3 +184,81 @@ public class TournamentService {
     public List<TournamentResponse> getMyTournaments() {
         User currentUser = getCurrentUser();
         List<Tournament> tournaments = tournamentRepository.findByCreatedBy(currentUser);
+
+        return tournaments.stream()
+                .map(this::convertToResponseWithStats)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournaments by category
+     * @param category Tournament category
+     * @return List of tournaments in specified category
+     */
+    @Transactional(readOnly = true)
+    public List<TournamentResponse> getTournamentsByCategory(String category) {
+        List<Tournament> tournaments = tournamentRepository.findByCategory(category);
+
+        return tournaments.stream()
+                .map(this::convertToResponseWithStats)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournaments by difficulty
+     * @param difficulty Tournament difficulty
+     * @return List of tournaments with specified difficulty
+     */
+    @Transactional(readOnly = true)
+    public List<TournamentResponse> getTournamentsByDifficulty(String difficulty) {
+        List<Tournament> tournaments = tournamentRepository.findByDifficulty(difficulty);
+
+        return tournaments.stream()
+                .map(this::convertToResponseWithStats)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Convert tournament to response with statistics
+     * @param tournament Tournament entity
+     * @return Tournament response with stats
+     */
+    private TournamentResponse convertToResponseWithStats(Tournament tournament) {
+        // Get statistics
+        Long participantCount = tournamentRepository.countParticipants(tournament.getId());
+        Double averageScore = tournamentRepository.getAverageScore(tournament.getId());
+        Long likeCount = tournamentRepository.countLikes(tournament.getId());
+
+        return TournamentResponse.withStatistics(tournament, participantCount, averageScore, likeCount);
+    }
+
+    /**
+     * Get current authenticated user
+     * @return Current user
+     */
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserPrincipal userPrincipal = (CustomUserPrincipal) authentication.getPrincipal();
+
+        return userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
+
+    /**
+     * Check if tournament exists
+     * @param id Tournament ID
+     * @return true if exists, false otherwise
+     */
+    public boolean existsById(Long id) {
+        return tournamentRepository.existsById(id);
+    }
+
+    /**
+     * Get total tournament count
+     * @return Total number of tournaments
+     */
+    @Transactional(readOnly = true)
+    public long getTotalTournamentCount() {
+        return tournamentRepository.count();
+    }
+}
