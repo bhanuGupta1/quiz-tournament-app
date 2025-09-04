@@ -1,0 +1,73 @@
+package com.quiztournament.quiz_backend.controller;
+
+import com.quiztournament.quiz_backend.dto.TournamentCreateRequest;
+import com.quiztournament.quiz_backend.dto.TournamentUpdateRequest;
+import com.quiztournament.quiz_backend.dto.TournamentResponse;
+import com.quiztournament.quiz_backend.entity.TournamentStatus;
+import com.quiztournament.quiz_backend.service.TournamentService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * REST Controller for Tournament operations
+ * Handles tournament CRUD operations and statistics
+ */
+@RestController
+@RequestMapping("/api/tournaments")
+@CrossOrigin(origins = "http://localhost:3000")
+public class TournamentController {
+
+    @Autowired
+    private TournamentService tournamentService;
+
+    /**
+     * Create a new tournament (Admin only)
+     * POST /api/tournaments
+     */
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> createTournament(@Valid @RequestBody TournamentCreateRequest request) {
+        try {
+            TournamentResponse response = tournamentService.createTournament(request);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("message", "Tournament created successfully");
+            responseBody.put("tournament", response);
+            responseBody.put("success", true);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get all tournaments (Admin only)
+     * GET /api/tournaments
+     */
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getAllTournaments() {
+        try {
+            List<TournamentResponse> tournaments = tournamentService.getAllTournaments();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("count", tournaments.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
