@@ -80,3 +80,85 @@ public class Tournament {
     // Business logic method to determine tournament status
     public TournamentStatus getStatus() {
         LocalDate now = LocalDate.now();
+        if (now.isBefore(startDate)) {
+            return TournamentStatus.UPCOMING;
+        } else if (now.isAfter(endDate)) {
+            return TournamentStatus.PAST;
+        } else {
+            return TournamentStatus.ONGOING;
+        }
+    }
+
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDate getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(LocalDate endDate) {
+        this.endDate = endDate;
+    }
+
+    public Double getMinPassingScore() {
+        return minPassingScore;
+    }
+
+    public void setMinPassingScore(Double minPassingScore) {
+        this.minPassingScore = minPassingScore;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+}
