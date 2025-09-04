@@ -154,3 +154,80 @@ public class OpenTDBService {
 
         // Mixed question types (both multiple choice and true/false)
         // Don't specify type to get both
+
+        System.out.println("OpenTDB API URL: " + url.toString());
+        return url.toString();
+    }
+
+    /**
+     * Check if category is general knowledge
+     */
+    private boolean isGeneralCategory(String category) {
+        return "general".equalsIgnoreCase(category);
+    }
+
+    /**
+     * Get fallback questions when API is unavailable
+     * These are hardcoded questions to ensure the system works even without external API
+     */
+    private List<OpenTDBQuestion> getFallbackQuestions(String category, String difficulty, int amount) {
+        System.out.println("Using fallback questions for category: " + category);
+
+        List<OpenTDBQuestion> fallbackQuestions = new ArrayList<>();
+
+        // Add some basic questions based on category
+        if ("science".equalsIgnoreCase(category)) {
+            fallbackQuestions.addAll(getScienceFallbackQuestions());
+        } else if ("history".equalsIgnoreCase(category)) {
+            fallbackQuestions.addAll(getHistoryFallbackQuestions());
+        } else if ("sports".equalsIgnoreCase(category)) {
+            fallbackQuestions.addAll(getSportsFallbackQuestions());
+        } else {
+            fallbackQuestions.addAll(getGeneralFallbackQuestions());
+        }
+
+        // Adjust difficulty if specified
+        adjustDifficultyForFallback(fallbackQuestions, difficulty);
+
+        // Return requested amount
+        return fallbackQuestions.subList(0, Math.min(fallbackQuestions.size(), amount));
+    }
+
+    /**
+     * Science fallback questions
+     */
+    private List<OpenTDBQuestion> getScienceFallbackQuestions() {
+        List<OpenTDBQuestion> questions = new ArrayList<>();
+
+        questions.add(new OpenTDBQuestion("Science & Nature", "multiple", "medium",
+                "What is the chemical symbol for gold?",
+                "Au", List.of("Ag", "Go", "Gd")));
+
+        questions.add(new OpenTDBQuestion("Science & Nature", "boolean", "easy",
+                "The Earth is the third planet from the Sun.",
+                "True", List.of("False")));
+
+        questions.add(new OpenTDBQuestion("Science & Nature", "multiple", "hard",
+                "What is the most abundant gas in Earth's atmosphere?",
+                "Nitrogen", List.of("Oxygen", "Carbon Dioxide", "Argon")));
+
+        return questions;
+    }
+
+    /**
+     * History fallback questions
+     */
+    private List<OpenTDBQuestion> getHistoryFallbackQuestions() {
+        List<OpenTDBQuestion> questions = new ArrayList<>();
+
+        questions.add(new OpenTDBQuestion("History", "multiple", "medium",
+                "In which year did World War II end?",
+                "1945", List.of("1944", "1946", "1943")));
+
+        questions.add(new OpenTDBQuestion("History", "boolean", "easy",
+                "The Great Wall of China was built in a single dynasty.",
+                "False", List.of("True")));
+
+        return questions;
+    }
+
