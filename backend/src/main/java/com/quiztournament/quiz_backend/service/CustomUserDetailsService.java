@@ -54,3 +54,59 @@ public class CustomUserDetailsService implements UserDetailsService {
         }
 
         @Override
+        public String getPassword() {
+            return user.getPassword();
+        }
+
+        @Override
+        public String getUsername() {
+            return user.getUsername();
+        }
+
+        // Account status methods - all return true for simplicity
+        @Override
+        public boolean isAccountNonExpired() {
+            return true;
+        }
+
+        @Override
+        public boolean isAccountNonLocked() {
+            return true;
+        }
+
+        @Override
+        public boolean isCredentialsNonExpired() {
+            return true;
+        }
+
+        @Override
+        public boolean isEnabled() {
+            return true;
+        }
+
+        // Get the actual User entity
+        public User getUser() {
+            return user;
+        }
+
+        // Get user ID
+        public Long getId() {
+            return user.getId();
+        }
+
+        // Get user email
+        public String getEmail() {
+            return user.getEmail();
+        }
+
+        // Get user role
+        public String getRole() {
+            return user.getRole().name();
+        }
+
+        // Get full name
+        public String getFullName() {
+            return user.getFirstName() + " " + user.getLastName();
+        }
+    }
+}
