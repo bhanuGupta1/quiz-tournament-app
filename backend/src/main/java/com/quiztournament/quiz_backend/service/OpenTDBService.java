@@ -76,3 +76,81 @@ public class OpenTDBService {
 
                         // If not enough questions for specific category, try general knowledge
                         if (response.getResponseCode() == 1 && !isGeneralCategory(category)) {
+                            return fetchQuestionsWithFallback("general", difficulty, amount);
+                        }
+                    }
+
+                } catch (HttpClientErrorException | HttpServerErrorException e) {
+                    System.err.println("HTTP error on attempt " + attempt + ": " + e.getMessage());
+                    if (attempt == MAX_RETRIES) {
+                        return getFallbackQuestions(category, difficulty, amount);
+                    }
+                    Thread.sleep(1000 * attempt); // Exponential backoff
+
+                } catch (ResourceAccessException e) {
+                    System.err.println("Network error on attempt " + attempt + ": " + e.getMessage());
+                    if (attempt == MAX_RETRIES) {
+                        return getFallbackQuestions(category, difficulty, amount);
+                    }
+                    Thread.sleep(1000 * attempt);
+                }
+            }
+
+            // If all attempts failed, return fallback questions
+            return getFallbackQuestions(category, difficulty, amount);
+
+        } catch (Exception e) {
+            System.err.println("Unexpected error fetching questions: " + e.getMessage());
+            return getFallbackQuestions(category, difficulty, amount);
+        }
+    }
+
+    /**
+     * Fetch questions with fallback to general knowledge
+     */
+    private List<OpenTDBQuestion> fetchQuestionsWithFallback(String category, String difficulty, int amount) {
+        try {
+            return fetchQuestions(category, difficulty, amount);
+        } catch (Exception e) {
+            return getFallbackQuestions(category, difficulty, amount);
+        }
+    }
+
+    /**
+     * Fill remaining questions with general knowledge questions
+     */
+    private List<OpenTDBQuestion> fillWithGeneralQuestions(List<OpenTDBQuestion> existingQuestions,
+                                                           int targetAmount, String difficulty) {
+        if (existingQuestions.size() >= targetAmount) {
+            return existingQuestions;
+        }
+
+        int needed = targetAmount - existingQuestions.size();
+        List<OpenTDBQuestion> generalQuestions = fetchQuestions("general", difficulty, needed);
+
+        List<OpenTDBQuestion> combined = new ArrayList<>(existingQuestions);
+        combined.addAll(generalQuestions);
+
+        return combined.subList(0, Math.min(combined.size(), targetAmount));
+    }
+
+    /**
+     * Build the API URL with parameters
+     */
+    private String buildApiUrl(String category, String difficulty, int amount) {
+        StringBuilder url = new StringBuilder(OPENTDB_BASE_URL);
+        url.append("?amount=").append(amount);
+
+        // Add category if mapped
+        String categoryId = CATEGORY_MAPPING.get(category.toLowerCase());
+        if (categoryId != null) {
+            url.append("&category=").append(categoryId);
+        }
+
+        // Add difficulty
+        if (difficulty != null && !difficulty.isEmpty()) {
+            url.append("&difficulty=").append(difficulty.toLowerCase());
+        }
+
+        // Mixed question types (both multiple choice and true/false)
+        // Don't specify type to get both
