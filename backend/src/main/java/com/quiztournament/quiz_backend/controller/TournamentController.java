@@ -217,3 +217,76 @@ public class TournamentController {
 
             return ResponseEntity.ok(responseBody);
         } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournaments by difficulty (Authenticated users)
+     * GET /api/tournaments/difficulty/{difficulty}
+     */
+    @GetMapping("/difficulty/{difficulty}")
+    public ResponseEntity<?> getTournamentsByDifficulty(@PathVariable String difficulty) {
+        try {
+            List<TournamentResponse> tournaments = tournamentService.getTournamentsByDifficulty(difficulty);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("difficulty", difficulty);
+            responseBody.put("count", tournaments.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournament statistics (Admin only)
+     * GET /api/tournaments/statistics
+     */
+    @GetMapping("/statistics")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getTournamentStatistics() {
+        try {
+            long totalTournaments = tournamentService.getTotalTournamentCount();
+            List<TournamentResponse> upcomingTournaments = tournamentService.getTournamentsByStatus(TournamentStatus.UPCOMING);
+            List<TournamentResponse> ongoingTournaments = tournamentService.getTournamentsByStatus(TournamentStatus.ONGOING);
+            List<TournamentResponse> pastTournaments = tournamentService.getTournamentsByStatus(TournamentStatus.PAST);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("totalTournaments", totalTournaments);
+            responseBody.put("upcomingCount", upcomingTournaments.size());
+            responseBody.put("ongoingCount", ongoingTournaments.size());
+            responseBody.put("pastCount", pastTournaments.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Health check endpoint
+     * GET /api/tournaments/health
+     */
+    @GetMapping("/health")
+    public ResponseEntity<?> healthCheck() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Tournament service is running");
+        response.put("timestamp", System.currentTimeMillis());
+        response.put("success", true);
+        return ResponseEntity.ok(response);
+    }
+}
