@@ -119,3 +119,63 @@ public class QuestionResponse {
     public void setTotalQuestions(Integer totalQuestions) {
         this.totalQuestions = totalQuestions;
     }
+
+    // Helper methods
+
+    /**
+     * Check if this is a true/false question
+     * @return true if question type is boolean
+     */
+    public boolean isTrueFalseQuestion() {
+        return "boolean".equalsIgnoreCase(type);
+    }
+
+    /**
+     * Check if this is a multiple choice question
+     * @return true if question type is multiple
+     */
+    public boolean isMultipleChoiceQuestion() {
+        return "multiple".equalsIgnoreCase(type);
+    }
+
+    /**
+     * Get the number of answer options
+     * @return number of possible answers
+     */
+    public int getAnswerCount() {
+        return answerOptions != null ? answerOptions.size() : 0;
+    }
+
+    /**
+     * Check if this is the last question in the quiz
+     * @return true if this is the final question
+     */
+    public boolean isLastQuestion() {
+        return questionNumber != null && totalQuestions != null &&
+                questionNumber.equals(totalQuestions);
+    }
+
+    /**
+     * Get progress percentage
+     * @return percentage completion of quiz
+     */
+    public double getProgressPercentage() {
+        if (questionNumber == null || totalQuestions == null || totalQuestions == 0) {
+            return 0.0;
+        }
+        return (questionNumber.doubleValue() / totalQuestions.doubleValue()) * 100.0;
+    }
+
+    @Override
+    public String toString() {
+        return "QuestionResponse{" +
+                "question='" + question + '\'' +
+                ", type='" + type + '\'' +
+                ", difficulty='" + difficulty + '\'' +
+                ", category='" + category + '\'' +
+                ", answerOptions=" + answerOptions +
+                ", questionNumber=" + questionNumber +
+                ", totalQuestions=" + totalQuestions +
+                '}';
+    }
+}
