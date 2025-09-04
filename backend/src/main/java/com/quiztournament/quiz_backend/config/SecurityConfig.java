@@ -50,3 +50,56 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
 
                         // Admin-only endpoints
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/tournaments").hasRole("ADMIN") // Only admins can view all tournaments
+
+                        // Protected endpoints - authentication required
+                        .requestMatchers("/api/tournaments/**").authenticated()
+                        .requestMatchers("/api/users/**").authenticated()
+
+                        // All other requests require authentication
+                        .anyRequest().authenticated()
+                );
+
+        // Disable frame options for H2 console
+        http.headers(headers -> headers.frameOptions().disable());
+
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        // Allow frontend origins
+        configuration.setAllowedOriginPatterns(Arrays.asList(
+                "http://localhost:3000",
+                "http://127.0.0.1:3000"
+        ));
+
+        // Allow common HTTP methods
+        configuration.setAllowedMethods(Arrays.asList(
+                "GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"
+        ));
+
+        // Allow common headers
+        configuration.setAllowedHeaders(Arrays.asList(
+                "Authorization",
+                "Content-Type",
+                "X-Requested-With",
+                "Accept",
+                "Origin"
+        ));
+
+        // Allow credentials (cookies, authorization headers)
+        configuration.setAllowCredentials(true);
+
+        // Cache preflight responses
+        configuration.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
+    }
+}
