@@ -71,3 +71,76 @@ public class TournamentController {
         } catch (Exception e) {
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournament by ID (Authenticated users)
+     * GET /api/tournaments/{id}
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getTournamentById(@PathVariable Long id) {
+        try {
+            TournamentResponse tournament = tournamentService.getTournamentById(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("tournament", tournament);
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Update tournament (Admin only)
+     * PUT /api/tournaments/{id}
+     */
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> updateTournament(@PathVariable Long id,
+                                              @Valid @RequestBody TournamentUpdateRequest request) {
+        try {
+            TournamentResponse response = tournamentService.updateTournament(id, request);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("message", "Tournament updated successfully");
+            responseBody.put("tournament", response);
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Delete tournament (Admin only)
+     * DELETE /api/tournaments/{id}
+     */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteTournament(@PathVariable Long id) {
+        try {
+            tournamentService.deleteTournament(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("message", "Tournament deleted successfully");
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
