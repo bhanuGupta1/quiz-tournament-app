@@ -144,3 +144,76 @@ public class TournamentController {
             errorResponse.put("success", false);
             return ResponseEntity.badRequest().body(errorResponse);
         }
+    }
+
+    /**
+     * Get tournaments by status (Authenticated users)
+     * GET /api/tournaments/status/{status}
+     */
+    @GetMapping("/status/{status}")
+    public ResponseEntity<?> getTournamentsByStatus(@PathVariable String status) {
+        try {
+            TournamentStatus tournamentStatus = TournamentStatus.valueOf(status.toUpperCase());
+            List<TournamentResponse> tournaments = tournamentService.getTournamentsByStatus(tournamentStatus);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("status", status.toLowerCase());
+            responseBody.put("count", tournaments.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (IllegalArgumentException e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", "Invalid status. Valid statuses are: upcoming, ongoing, past");
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournaments created by current admin (Admin only)
+     * GET /api/tournaments/my-tournaments
+     */
+    @GetMapping("/my-tournaments")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getMyTournaments() {
+        try {
+            List<TournamentResponse> tournaments = tournamentService.getMyTournaments();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("count", tournaments.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournaments by category (Authenticated users)
+     * GET /api/tournaments/category/{category}
+     */
+    @GetMapping("/category/{category}")
+    public ResponseEntity<?> getTournamentsByCategory(@PathVariable String category) {
+        try {
+            List<TournamentResponse> tournaments = tournamentService.getTournamentsByCategory(category);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("category", category);
+            responseBody.put("count", tournaments.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
