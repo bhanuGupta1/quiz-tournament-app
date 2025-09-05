@@ -190,4 +190,88 @@ public class QuestionService {
         }
 
         Tournament tournament = tournamentRepository.findById(tournamentId)
-}
+                .orElseThrow(() -> new RuntimeException("Tournament not found"));
+
+        // Calculate score and pass/fail status
+        int correctAnswers = session.getCorrectAnswerCount();
+        int totalQuestions = session.getQuestions().size();
+        double percentage = (correctAnswers * 100.0) / totalQuestions;
+        boolean passed = percentage >= tournament.getMinPassingScore();
+
+        // Save score to database (this will be implemented in Phase 5)
+        // For now, just return the result
+
+        // Clean up session
+        userQuizSessions.remove(sessionKey);
+
+        return new QuizCompletionResult(
+                correctAnswers,
+                totalQuestions,
+                percentage,
+                passed,
+                tournament.getMinPassingScore(),
+                session.getAnswerHistory()
+        );
+    }
+
+    /**
+     * Get or fetch questions for tournament (with caching)
+     */
+    private List<OpenTDBQuestion> getOrFetchQuestionsForTournament(Tournament tournament) {
+        Long tournamentId = tournament.getId();
+
+        // Check cache first
+        if (tournamentQuestionsCache.containsKey(tournamentId)) {
+            return tournamentQuestionsCache.get(tournamentId);
+        }
+
+        // Fetch from OpenTDB API
+        List<OpenTDBQuestion> questions = openTDBService.fetchQuestions(
+                tournament.getCategory(),
+                tournament.getDifficulty(),
+                10 // Always fetch 10 questions per tournament
+        );
+
+        // Cache the questions
+        tournamentQuestionsCache.put(tournamentId, questions);
+
+        return questions;
+    }
+
+    /**
+     * Initialize user quiz session
+     */
+    private void initializeUserQuizSession(Long userId, Long tournamentId, List<OpenTDBQuestion> questions) {
+        String sessionKey = getSessionKey(userId, tournamentId);
+        UserQuizSession session = new UserQuizSession(userId, tournamentId, questions);
+        userQuizSessions.put(sessionKey, session);
+    }
+
+    /**
+     * Generate session key for user-tournament combination
+     */
+    private String getSessionKey(Long userId, Long tournamentId) {
+        return userId + "-" + tournamentId;
+    }
+
+    /**
+     * Get current authenticated user
+     */
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserPrincipal userPrincipal = (CustomUserPrincipal) authentication.getPrincipal();
+
+        return userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
+
+    /**
+     * Clear cache for a specific tournament (useful when tournament is updated)
+     */
+    public void clearTournamentCache(Long tournamentId) {
+        tournamentQuestionsCache.remove(tournamentId);
+    }
+
+    /**
+     * Clear all cached questions (useful for testing or memory management)
+     */
