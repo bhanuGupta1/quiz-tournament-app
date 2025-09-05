@@ -111,4 +111,92 @@ public class PasswordResetController {
     public ResponseEntity<?> forceCleanupExpiredTokens() {
         try {
             passwordResetService.forceCleanupExpiredTokens();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("message", "Expired password reset tokens cleaned up successfully");
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", e.getMessage());
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Health check for password reset service
+     * GET /api/auth/password-reset/health
+     */
+    @GetMapping("/password-reset/health")
+    public ResponseEntity<?> healthCheck() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Password Reset service is running");
+        response.put("timestamp", System.currentTimeMillis());
+        response.put("success", true);
+        return ResponseEntity.ok(response);
+    }
+
+    // Inner classes for request DTOs
+
+    /**
+     * DTO for forgot password request
+     */
+    public static class ForgotPasswordRequest {
+
+        @NotBlank(message = "Email is required")
+        @Email(message = "Email should be valid")
+        private String email;
+
+        public ForgotPasswordRequest() {}
+
+        public ForgotPasswordRequest(String email) {
+            this.email = email;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+    }
+
+    /**
+     * DTO for reset password request
+     */
+    public static class ResetPasswordRequest {
+
+        @NotBlank(message = "Reset token is required")
+        private String token;
+
+        @NotBlank(message = "New password is required")
+        @Size(min = 6, message = "Password must be at least 6 characters")
+        private String newPassword;
+
+        public ResetPasswordRequest() {}
+
+        public ResetPasswordRequest(String token, String newPassword) {
+            this.token = token;
+            this.newPassword = newPassword;
+        }
+
+        public String getToken() {
+            return token;
+        }
+
+        public void setToken(String token) {
+            this.token = token;
+        }
+
+        public String getNewPassword() {
+            return newPassword;
+        }
+
+        public void setNewPassword(String newPassword) {
+            this.newPassword = newPassword;
+        }
+    }
 }
