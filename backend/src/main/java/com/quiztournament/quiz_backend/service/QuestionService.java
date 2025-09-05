@@ -359,3 +359,87 @@ public class QuestionService {
      * Result of answer validation
      */
     public static class AnswerValidationResult {
+        private final boolean correct;
+        private final String correctAnswer;
+        private final String userAnswer;
+        private final int questionNumber;
+        private final int correctCount;
+        private final int totalQuestions;
+
+        public AnswerValidationResult(boolean correct, String correctAnswer, String userAnswer,
+                                      int questionNumber, int correctCount, int totalQuestions) {
+            this.correct = correct;
+            this.correctAnswer = correctAnswer;
+            this.userAnswer = userAnswer;
+            this.questionNumber = questionNumber;
+            this.correctCount = correctCount;
+            this.totalQuestions = totalQuestions;
+        }
+
+        // Getters
+        public boolean isCorrect() { return correct; }
+        public String getCorrectAnswer() { return correctAnswer; }
+        public String getUserAnswer() { return userAnswer; }
+        public int getQuestionNumber() { return questionNumber; }
+        public int getCorrectCount() { return correctCount; }
+        public int getTotalQuestions() { return totalQuestions; }
+    }
+
+    /**
+     * Quiz session status
+     */
+    public static class QuizSessionStatus {
+        private final boolean active;
+        private final int currentQuestion;
+        private final int correctAnswers;
+        private final int totalQuestions;
+        private final boolean completed;
+
+        public QuizSessionStatus(boolean active, int currentQuestion, int correctAnswers,
+                                 int totalQuestions, boolean completed) {
+            this.active = active;
+            this.currentQuestion = currentQuestion;
+            this.correctAnswers = correctAnswers;
+            this.totalQuestions = totalQuestions;
+            this.completed = completed;
+        }
+
+        // Getters
+        public boolean isActive() { return active; }
+        public int getCurrentQuestion() { return currentQuestion; }
+        public int getCorrectAnswers() { return correctAnswers; }
+        public int getTotalQuestions() { return totalQuestions; }
+        public boolean isCompleted() { return completed; }
+    }
+
+    /**
+     * Quiz completion result
+     */
+    public static class QuizCompletionResult {
+        private final int correctAnswers;
+        private final int totalQuestions;
+        private final double percentage;
+        private final boolean passed;
+        private final double minPassingScore;
+        private final Map<Integer, UserAnswer> answerHistory;
+
+        public QuizCompletionResult(int correctAnswers, int totalQuestions, double percentage,
+                                    boolean passed, double minPassingScore,
+                                    Map<Integer, UserAnswer> answerHistory) {
+            this.correctAnswers = correctAnswers;
+            this.totalQuestions = totalQuestions;
+            this.percentage = percentage;
+            this.passed = passed;
+            this.minPassingScore = minPassingScore;
+            this.answerHistory = answerHistory;
+        }
+
+        // Getters
+        public int getCorrectAnswers() { return correctAnswers; }
+        public int getTotalQuestions() { return totalQuestions; }
+        public double getPercentage() { return percentage; }
+        public boolean isPassed() { return passed; }
+        public double getMinPassingScore() { return minPassingScore; }
+        public Map<Integer, UserAnswer> getAnswerHistory() { return answerHistory; }
+    }
+}
