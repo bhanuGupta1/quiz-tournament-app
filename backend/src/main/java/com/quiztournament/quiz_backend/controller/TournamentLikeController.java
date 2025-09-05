@@ -157,3 +157,72 @@ public class TournamentLikeController {
             Map<String, Object> responseBody = new HashMap<>();
             responseBody.put("success", true);
             responseBody.put("statistics", statistics);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get user's like statistics (Player only)
+     * GET /api/tournaments/my-like-statistics
+     */
+    @GetMapping("/my-like-statistics")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> getUserLikeStatistics() {
+        try {
+            Map<String, Object> statistics = tournamentLikeService.getUserLikeStatistics();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("statistics", statistics);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Check like eligibility for tournament (Player only)
+     * GET /api/tournaments/{id}/like-eligibility
+     */
+    @GetMapping("/{id}/like-eligibility")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> checkLikeEligibility(@PathVariable Long id) {
+        try {
+            Map<String, Object> eligibility = tournamentLikeService.checkLikeEligibility(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.putAll(eligibility);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Health check for like service
+     * GET /api/tournaments/likes/health
+     */
+    @GetMapping("/likes/health")
+    public ResponseEntity<?> healthCheck() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Tournament Like service is running");
+        response.put("timestamp", System.currentTimeMillis());
+        response.put("success", true);
+        return ResponseEntity.ok(response);
+    }
+}
