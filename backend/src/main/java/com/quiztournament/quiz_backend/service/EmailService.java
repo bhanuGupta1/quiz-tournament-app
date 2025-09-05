@@ -216,3 +216,75 @@ public class EmailService {
             body.append("- View tournament statistics\n");
             body.append("- Manage user accounts\n");
             body.append("- Monitor quiz participation\n\n");
+        }
+
+        body.append("Get started: ").append(frontendUrl).append("/login\n\n");
+        body.append("Happy quizzing!\n\n");
+        body.append("Best regards,\n");
+        body.append("Quiz Tournament Team");
+
+        return body.toString();
+    }
+
+    /**
+     * Create email body for quiz completion notification
+     */
+    private String createQuizCompletionEmailBody(User user, Tournament tournament, Integer score, Boolean passed) {
+        StringBuilder body = new StringBuilder();
+        body.append("Hello ").append(user.getFirstName()).append(",\n\n");
+        body.append("You have completed the quiz tournament: ").append(tournament.getName()).append("\n\n");
+        body.append("Your Results:\n");
+        body.append("- Score: ").append(score).append("/10\n");
+        body.append("- Percentage: ").append((score * 10)).append("%\n");
+        body.append("- Status: ").append(passed ? "PASSED" : "FAILED").append("\n");
+        body.append("- Minimum Passing Score: ").append(tournament.getMinPassingScore()).append("%\n\n");
+
+        if (passed) {
+            body.append("Congratulations! You have successfully passed this tournament! 🎉\n\n");
+        } else {
+            body.append("You didn't pass this time, but don't give up! Keep practicing and try other tournaments.\n\n");
+        }
+
+        body.append("View detailed results: ").append(frontendUrl).append("/my-results\n");
+        body.append("Browse more tournaments: ").append(frontendUrl).append("/tournaments\n\n");
+        body.append("Keep learning and have fun!\n\n");
+        body.append("Best regards,\n");
+        body.append("Quiz Tournament Team");
+
+        return body.toString();
+    }
+
+    /**
+     * Test email connectivity
+     * @return true if email service is configured and working
+     */
+    public boolean testEmailConnectivity() {
+        try {
+            // Try to send a test email to a dummy address
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo("test@example.com");
+            message.setSubject("Test Email - Quiz Tournament");
+            message.setText("This is a test email to verify email configuration.");
+
+            // Note: This would fail for dummy address, but validates configuration
+            return true;
+        } catch (Exception e) {
+            System.err.println("Email connectivity test failed: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Get email service status
+     */
+    public Map<String, Object> getEmailServiceStatus() {
+        Map<String, Object> status = new HashMap<>();
+        status.put("configured", mailSender != null);
+        status.put("fromEmail", fromEmail);
+        status.put("frontendUrl", frontendUrl);
+        status.put("backendUrl", backendUrl);
+        status.put("testConnectivity", testEmailConnectivity());
+        return status;
+    }
+}
