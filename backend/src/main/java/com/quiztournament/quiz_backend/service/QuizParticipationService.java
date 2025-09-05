@@ -268,4 +268,84 @@ public class QuizParticipationService {
         return result;
     }
 
+    /**
+     * Get detailed quiz result by ID
+     * @param tournamentId Tournament ID
+     * @return Detailed quiz result if user participated
+     */
+    @Transactional(readOnly = true)
+    public QuizResultResponse getUserTournamentResult(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        User currentUser = getCurrentUser();
+
+        UserTournamentScore score = userTournamentScoreRepository.findByUserAndTournament(currentUser, tournament)
+                .orElseThrow(() -> new RuntimeException("You have not participated in this tournament yet"));
+
+        return QuizResultResponse.fromUserTournamentScore(score);
+    }
+
+    /**
+     * Get tournament statistics for participants
+     * @param tournamentId Tournament ID
+     * @return Statistics about tournament participation
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> getTournamentStatistics(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        Map<String, Object> stats = new HashMap<>();
+
+        // Basic statistics
+        Long totalParticipants = userTournamentScoreRepository.countByTournament(tournament);
+        Double averageScore = userTournamentScoreRepository.findAverageScoreByTournament(tournament);
+        List<UserTournamentScore> passedUsers = userTournamentScoreRepository.findByTournamentAndPassedTrue(tournament);
+        List<UserTournamentScore> failedUsers = userTournamentScoreRepository.findByTournamentAndPassedFalse(tournament);
+
+        stats.put("totalParticipants", totalParticipants);
+        stats.put("averageScore", averageScore != null ? Math.round(averageScore * 100.0) / 100.0 : 0.0);
+        stats.put("passedCount", passedUsers.size());
+        stats.put("failedCount", failedUsers.size());
+        stats.put("passRate", totalParticipants > 0 ? (passedUsers.size() * 100.0) / totalParticipants : 0.0);
+
+        // Additional statistics
+        if (totalParticipants > 0) {
+            List<UserTournamentScore> allScores = userTournamentScoreRepository.findByTournamentOrderByScoreDesc(tournament);
+
+            stats.put("highestScore", allScores.get(0).getScore());
+            stats.put("lowestScore", allScores.get(allScores.size() - 1).getScore());
+
+            // Score distribution
+            Map<String, Integer> scoreDistribution = new HashMap<>();
+            scoreDistribution.put("0-3", 0);
+            scoreDistribution.put("4-6", 0);
+            scoreDistribution.put("7-8", 0);
+            scoreDistribution.put("9-10", 0);
+
+            for (UserTournamentScore score : allScores) {
+                int s = score.getScore();
+                if (s <= 3) scoreDistribution.put("0-3", scoreDistribution.get("0-3") + 1);
+                else if (s <= 6) scoreDistribution.put("4-6", scoreDistribution.get("4-6") + 1);
+                else if (s <= 8) scoreDistribution.put("7-8", scoreDistribution.get("7-8") + 1);
+                else scoreDistribution.put("9-10", scoreDistribution.get("9-10") + 1);
+            }
+
+            stats.put("scoreDistribution", scoreDistribution);
+        }
+
+        return stats;
+    }
+
+    /**
+     * Get current authenticated user
+     */
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserPrincipal userPrincipal = (CustomUserPrincipal) authentication.getPrincipal();
+
+        return userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
 }
