@@ -188,4 +188,84 @@ public class QuizParticipationService {
      */
     @Transactional(readOnly = true)
     public List<QuizResultResponse> getTopScores(Long tournamentId, int limit) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        List<UserTournamentScore> scores = userTournamentScoreRepository.findTopScoresByTournament(tournament, limit);
+
+        return scores.stream()
+                .map(QuizResultResponse::fromUserTournamentScore)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournaments user has participated in
+     * @return List of tournaments current user has completed
+     */
+    @Transactional(readOnly = true)
+    public List<Tournament> getUserParticipatedTournaments() {
+        User currentUser = getCurrentUser();
+        return tournamentRepository.findTournamentsParticipatedByUser(currentUser.getId());
+    }
+
+    /**
+     * Get tournaments user has NOT participated in yet
+     * @return List of available tournaments for participation
+     */
+    @Transactional(readOnly = true)
+    public List<Tournament> getUserAvailableTournaments() {
+        User currentUser = getCurrentUser();
+        return tournamentRepository.findTournamentsNotParticipatedByUser(currentUser.getId());
+    }
+
+    /**
+     * Check if user can participate in tournament
+     * @param tournamentId Tournament ID
+     * @return Map with participation status and message
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> checkParticipationEligibility(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        User currentUser = getCurrentUser();
+        Map<String, Object> result = new HashMap<>();
+
+        // Check if already participated
+        if (userTournamentScoreRepository.existsByUserAndTournament(currentUser, tournament)) {
+            result.put("canParticipate", false);
+            result.put("reason", "You have already participated in this tournament");
+            result.put("status", "ALREADY_PARTICIPATED");
+            return result;
+        }
+
+        // Check tournament status
+        switch (tournament.getStatus()) {
+            case UPCOMING:
+                result.put("canParticipate", false);
+                result.put("reason", "Tournament has not started yet");
+                result.put("status", "UPCOMING");
+                result.put("startDate", tournament.getStartDate());
+                break;
+            case PAST:
+                result.put("canParticipate", false);
+                result.put("reason", "Tournament has already ended");
+                result.put("status", "PAST");
+                result.put("endDate", tournament.getEndDate());
+                break;
+            case ONGOING:
+                result.put("canParticipate", true);
+                result.put("reason", "You can participate in this tournament");
+                result.put("status", "ONGOING");
+                break;
+        }
+
+        result.put("tournamentName", tournament.getName());
+        result.put("category", tournament.getCategory());
+        result.put("difficulty", tournament.getDifficulty());
+        result.put("minPassingScore", tournament.getMinPassingScore());
+
+        return result;
+    }
+
 }
