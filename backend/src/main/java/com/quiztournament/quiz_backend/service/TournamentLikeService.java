@@ -264,3 +264,92 @@ public class TournamentLikeService {
     }
 
     /**
+     * Get user's like statistics
+     * @return User's liking activity statistics
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> getUserLikeStatistics() {
+        User currentUser = getCurrentUser();
+
+        long totalLikes = tournamentLikeRepository.countByUser(currentUser);
+        List<TournamentLike> likes = tournamentLikeRepository.findByUser(currentUser);
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("userId", currentUser.getId());
+        stats.put("username", currentUser.getUsername());
+        stats.put("totalLikes", totalLikes);
+
+        if (!likes.isEmpty()) {
+            // Analyze liked categories
+            Map<String, Long> likedCategories = likes.stream()
+                    .collect(Collectors.groupingBy(
+                            like -> like.getTournament().getCategory(),
+                            Collectors.counting()
+                    ));
+
+            // Analyze liked difficulties
+            Map<String, Long> likedDifficulties = likes.stream()
+                    .collect(Collectors.groupingBy(
+                            like -> like.getTournament().getDifficulty(),
+                            Collectors.counting()
+                    ));
+
+            stats.put("favoriteCategories", likedCategories);
+            stats.put("favoriteDifficulties", likedDifficulties);
+            stats.put("firstLike", likes.get(likes.size() - 1).getCreatedAt());
+            stats.put("lastLike", likes.get(0).getCreatedAt());
+        }
+
+        return stats;
+    }
+
+    /**
+     * Remove all likes for a tournament (used when tournament is deleted)
+     * @param tournamentId Tournament ID
+     */
+    public void removeAllLikesForTournament(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        List<TournamentLike> likes = tournamentLikeRepository.findByTournament(tournament);
+        tournamentLikeRepository.deleteAll(likes);
+
+        System.out.println("Removed " + likes.size() + " likes for tournament: " + tournament.getName());
+    }
+
+    /**
+     * Check if current user can like a tournament
+     * @param tournamentId Tournament ID
+     * @return Eligibility information
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> checkLikeEligibility(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        User currentUser = getCurrentUser();
+
+        boolean alreadyLiked = tournamentLikeRepository.existsByUserAndTournament(currentUser, tournament);
+        boolean canLike = !alreadyLiked; // Users can like any tournament they haven't liked yet
+
+        Map<String, Object> eligibility = new HashMap<>();
+        eligibility.put("canLike", canLike);
+        eligibility.put("alreadyLiked", alreadyLiked);
+        eligibility.put("tournamentId", tournamentId);
+        eligibility.put("tournamentName", tournament.getName());
+        eligibility.put("message", alreadyLiked ? "You have already liked this tournament" : "You can like this tournament");
+
+        return eligibility;
+    }
+
+    /**
+     * Get current authenticated user
+     */
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserPrincipal userPrincipal = (CustomUserPrincipal) authentication.getPrincipal();
+
+        return userRepository.findById(userPrincipal.getId())
+                .orElseThrow(() -> new RuntimeException("Current user not found"));
+    }
+}
