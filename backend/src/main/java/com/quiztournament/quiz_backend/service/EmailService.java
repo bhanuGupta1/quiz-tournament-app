@@ -70,3 +70,76 @@ public class EmailService {
     }
 
     /**
+     * Send password reset email
+     * @param user User requesting password reset
+     * @param resetToken Password reset token
+     */
+    public void sendPasswordResetEmail(User user, String resetToken) {
+        String subject = "Password Reset - Quiz Tournament";
+        String resetUrl = frontendUrl + "/reset-password?token=" + resetToken;
+
+        String messageBody = createPasswordResetEmailBody(user, resetUrl, resetToken);
+
+        try {
+            sendEmail(user.getEmail(), subject, messageBody);
+            System.out.println("Password reset email sent to: " + user.getEmail());
+        } catch (Exception e) {
+            System.err.println("Failed to send password reset email to " + user.getEmail() + ": " + e.getMessage());
+            throw new RuntimeException("Failed to send password reset email");
+        }
+    }
+
+    /**
+     * Send welcome email to new user
+     * @param user Newly registered user
+     */
+    public void sendWelcomeEmail(User user) {
+        String subject = "Welcome to Quiz Tournament!";
+        String messageBody = createWelcomeEmailBody(user);
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                sendEmail(user.getEmail(), subject, messageBody);
+                System.out.println("Welcome email sent to: " + user.getEmail());
+            } catch (Exception e) {
+                System.err.println("Failed to send welcome email to " + user.getEmail() + ": " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * Send quiz completion notification
+     * @param user Player who completed quiz
+     * @param tournament Tournament completed
+     * @param score Final score
+     * @param passed Whether user passed
+     */
+    public void sendQuizCompletionEmail(User user, Tournament tournament, Integer score, Boolean passed) {
+        String subject = "Quiz Completed: " + tournament.getName();
+        String messageBody = createQuizCompletionEmailBody(user, tournament, score, passed);
+
+        CompletableFuture.runAsync(() -> {
+            try {
+                sendEmail(user.getEmail(), subject, messageBody);
+                System.out.println("Quiz completion email sent to: " + user.getEmail());
+            } catch (Exception e) {
+                System.err.println("Failed to send quiz completion email to " + user.getEmail() + ": " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * Core email sending method
+     * @param to Recipient email address
+     * @param subject Email subject
+     * @param text Email body
+     */
+    private void sendEmail(String to, String subject, String text) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(to);
+            message.setSubject(subject);
+            message.setText(text);
+
+            mailSender.send(message);
