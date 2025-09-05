@@ -87,3 +87,92 @@ public class TournamentLikeService {
         Optional<TournamentLike> existingLike = tournamentLikeRepository.findByUserAndTournament(currentUser, tournament);
 
         if (existingLike.isEmpty()) {
+            throw new RuntimeException("You have not liked this tournament yet");
+        }
+
+        // Remove like
+        tournamentLikeRepository.delete(existingLike.get());
+
+        // Get updated like count
+        long totalLikes = tournamentLikeRepository.countByTournament(tournament);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("message", "Tournament unliked successfully");
+        response.put("tournamentId", tournamentId);
+        response.put("tournamentName", tournament.getName());
+        response.put("totalLikes", totalLikes);
+        response.put("userLiked", false);
+
+        return response;
+    }
+
+    /**
+     * Toggle like status for a tournament
+     * @param tournamentId Tournament ID
+     * @return Toggle operation result
+     */
+    public Map<String, Object> toggleTournamentLike(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        User currentUser = getCurrentUser();
+
+        Optional<TournamentLike> existingLike = tournamentLikeRepository.findByUserAndTournament(currentUser, tournament);
+
+        if (existingLike.isPresent()) {
+            // Unlike the tournament
+            tournamentLikeRepository.delete(existingLike.get());
+            long totalLikes = tournamentLikeRepository.countByTournament(tournament);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("action", "unliked");
+            response.put("message", "Tournament unliked successfully");
+            response.put("tournamentId", tournamentId);
+            response.put("tournamentName", tournament.getName());
+            response.put("totalLikes", totalLikes);
+            response.put("userLiked", false);
+            return response;
+        } else {
+            // Like the tournament
+            TournamentLike tournamentLike = new TournamentLike(currentUser, tournament);
+            tournamentLikeRepository.save(tournamentLike);
+            long totalLikes = tournamentLikeRepository.countByTournament(tournament);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("action", "liked");
+            response.put("message", "Tournament liked successfully");
+            response.put("tournamentId", tournamentId);
+            response.put("tournamentName", tournament.getName());
+            response.put("totalLikes", totalLikes);
+            response.put("userLiked", true);
+            return response;
+        }
+    }
+
+    /**
+     * Get tournament like status for current user
+     * @param tournamentId Tournament ID
+     * @return Like status and count
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> getTournamentLikeStatus(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        User currentUser = getCurrentUser();
+
+        boolean userLiked = tournamentLikeRepository.existsByUserAndTournament(currentUser, tournament);
+        long totalLikes = tournamentLikeRepository.countByTournament(tournament);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("tournamentId", tournamentId);
+        response.put("tournamentName", tournament.getName());
+        response.put("userLiked", userLiked);
+        response.put("totalLikes", totalLikes);
+        response.put("success", true);
+
+        return response;
+    }
