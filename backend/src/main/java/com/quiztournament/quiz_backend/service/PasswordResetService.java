@@ -68,3 +68,74 @@ public class PasswordResetService {
                 user.getId(),
                 user.getEmail(),
                 resetToken,
+                LocalDateTime.now().plusHours(TOKEN_EXPIRY_HOURS)
+        );
+
+        resetTokens.put(resetToken, tokenData);
+
+        // Clean up expired tokens
+        cleanupExpiredTokens();
+
+        // Send reset email
+        try {
+            emailService.sendPasswordResetEmail(user, resetToken);
+        } catch (Exception e) {
+            System.err.println("Failed to send password reset email: " + e.getMessage());
+            response.put("success", false);
+            response.put("error", "Failed to send password reset email");
+            return response;
+        }
+
+        response.put("success", true);
+        response.put("message", "If an account with this email exists, a password reset link has been sent.");
+        response.put("tokenGenerated", true); // For testing purposes
+
+        return response;
+    }
+
+    /**
+     * Verify password reset token
+     * @param token Reset token
+     * @return Token verification result
+     */
+    public Map<String, Object> verifyResetToken(String token) {
+        Map<String, Object> response = new HashMap<>();
+
+        PasswordResetToken tokenData = resetTokens.get(token);
+
+        if (tokenData == null) {
+            response.put("valid", false);
+            response.put("error", "Invalid or expired reset token");
+            return response;
+        }
+
+        if (tokenData.isExpired()) {
+            resetTokens.remove(token);
+            response.put("valid", false);
+            response.put("error", "Reset token has expired");
+            return response;
+        }
+
+        // Find user to verify account still exists
+        Optional<User> userOptional = userRepository.findById(tokenData.getUserId());
+        if (userOptional.isEmpty()) {
+            resetTokens.remove(token);
+            response.put("valid", false);
+            response.put("error", "User account not found");
+            return response;
+        }
+
+        User user = userOptional.get();
+
+        response.put("valid", true);
+        response.put("email", user.getEmail());
+        response.put("username", user.getUsername());
+        response.put("expiresAt", tokenData.getExpiryTime());
+        response.put("message", "Reset token is valid");
+
+        return response;
+    }
+
+    /**
+     * Reset password using token
+     * @param token Reset token
