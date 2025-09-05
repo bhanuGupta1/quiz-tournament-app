@@ -191,3 +191,87 @@ public class QuizParticipationController {
     @PreAuthorize("hasRole('PLAYER')")
     public ResponseEntity<?> getUserTournamentResult(@PathVariable Long id) {
         try {
+            QuizResultResponse result = quizParticipationService.getUserTournamentResult(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("result", result);
+            responseBody.put("message", result.getPerformanceMessage());
+            responseBody.put("grade", result.getGrade());
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournament leaderboard (Authenticated users)
+     * GET /api/participation/tournaments/{id}/leaderboard
+     */
+    @GetMapping("/tournaments/{id}/leaderboard")
+    public ResponseEntity<?> getTournamentLeaderboard(@PathVariable Long id,
+                                                      @RequestParam(defaultValue = "10") int limit) {
+        try {
+            List<QuizResultResponse> leaderboard;
+
+            if (limit > 0) {
+                leaderboard = quizParticipationService.getTopScores(id, Math.min(limit, 50)); // Max 50 results
+            } else {
+                leaderboard = quizParticipationService.getTournamentLeaderboard(id);
+            }
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("leaderboard", leaderboard);
+            responseBody.put("totalEntries", leaderboard.size());
+            responseBody.put("tournamentId", id);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournament statistics (Admin and Players can view)
+     * GET /api/participation/tournaments/{id}/statistics
+     */
+    @GetMapping("/tournaments/{id}/statistics")
+    public ResponseEntity<?> getTournamentStatistics(@PathVariable Long id) {
+        try {
+            Map<String, Object> statistics = quizParticipationService.getTournamentStatistics(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("statistics", statistics);
+            responseBody.put("tournamentId", id);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Health check for participation service
+     * GET /api/participation/health
+     */
+    @GetMapping("/health")
+    public ResponseEntity<?> healthCheck() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Quiz Participation service is running");
+        response.put("timestamp", System.currentTimeMillis());
+        response.put("success", true);
+        return ResponseEntity.ok(response);
+    }
+}
