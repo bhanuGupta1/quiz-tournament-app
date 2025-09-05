@@ -210,3 +210,73 @@ public class PasswordResetService {
         int sizeBefore = resetTokens.size();
         cleanupExpiredTokens();
         int sizeAfter = resetTokens.size();
+
+        System.out.println("Cleaned up " + (sizeBefore - sizeAfter) + " expired password reset tokens");
+    }
+
+    /**
+     * Invalidate all tokens for a specific user
+     * @param userId User ID
+     */
+    public void invalidateUserTokens(Long userId) {
+        resetTokens.entrySet().removeIf(entry -> entry.getValue().getUserId().equals(userId));
+    }
+
+    /**
+     * Generate a secure random reset token
+     */
+    private String generateResetToken() {
+        SecureRandom random = new SecureRandom();
+        StringBuilder token = new StringBuilder(TOKEN_LENGTH);
+
+        for (int i = 0; i < TOKEN_LENGTH; i++) {
+            token.append(CHARACTERS.charAt(random.nextInt(CHARACTERS.length())));
+        }
+
+        return token.toString();
+    }
+
+    /**
+     * Clean up expired tokens from memory
+     */
+    private void cleanupExpiredTokens() {
+        resetTokens.entrySet().removeIf(entry -> entry.getValue().isExpired());
+    }
+
+    /**
+     * Inner class to represent password reset token data
+     */
+    private static class PasswordResetToken {
+        private final Long userId;
+        private final String email;
+        private final String token;
+        private final LocalDateTime expiryTime;
+
+        public PasswordResetToken(Long userId, String email, String token, LocalDateTime expiryTime) {
+            this.userId = userId;
+            this.email = email;
+            this.token = token;
+            this.expiryTime = expiryTime;
+        }
+
+        public Long getUserId() {
+            return userId;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public String getToken() {
+            return token;
+        }
+
+        public LocalDateTime getExpiryTime() {
+            return expiryTime;
+        }
+
+        public boolean isExpired() {
+            return LocalDateTime.now().isAfter(expiryTime);
+        }
+    }
+}
