@@ -139,3 +139,74 @@ public class PasswordResetService {
     /**
      * Reset password using token
      * @param token Reset token
+     * @param newPassword New password
+     * @return Password reset result
+     */
+    public Map<String, Object> resetPassword(String token, String newPassword) {
+        Map<String, Object> response = new HashMap<>();
+
+        // Verify token
+        Map<String, Object> tokenVerification = verifyResetToken(token);
+        if (!(Boolean) tokenVerification.getOrDefault("valid", false)) {
+            return tokenVerification; // Return error from token verification
+        }
+
+        PasswordResetToken tokenData = resetTokens.get(token);
+
+        // Find user
+        User user = userRepository.findById(tokenData.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Validate new password
+        if (newPassword == null || newPassword.trim().length() < 6) {
+            response.put("success", false);
+            response.put("error", "Password must be at least 6 characters long");
+            return response;
+        }
+
+        // Update password
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        // Remove used token
+        resetTokens.remove(token);
+
+        // Clean up expired tokens
+        cleanupExpiredTokens();
+
+        response.put("success", true);
+        response.put("message", "Password has been reset successfully");
+        response.put("username", user.getUsername());
+        response.put("email", user.getEmail());
+
+        return response;
+    }
+
+    /**
+     * Get password reset statistics
+     * @return Reset statistics
+     */
+    public Map<String, Object> getPasswordResetStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+
+        long activeTokens = resetTokens.values().stream()
+                .filter(token -> !token.isExpired())
+                .count();
+
+        long expiredTokens = resetTokens.size() - activeTokens;
+
+        stats.put("activeTokens", activeTokens);
+        stats.put("expiredTokens", expiredTokens);
+        stats.put("totalTokens", resetTokens.size());
+        stats.put("tokenExpiryHours", TOKEN_EXPIRY_HOURS);
+
+        return stats;
+    }
+
+    /**
+     * Force cleanup of expired tokens
+     */
+    public void forceCleanupExpiredTokens() {
+        int sizeBefore = resetTokens.size();
+        cleanupExpiredTokens();
+        int sizeAfter = resetTokens.size();
