@@ -143,3 +143,76 @@ public class EmailService {
             message.setText(text);
 
             mailSender.send(message);
+        } catch (Exception e) {
+            System.err.println("Email sending failed: " + e.getMessage());
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    /**
+     * Create email body for new tournament notification
+     */
+    private String createNewTournamentEmailBody(Tournament tournament, User createdBy) {
+        StringBuilder body = new StringBuilder();
+        body.append("Hello Quiz Enthusiast!\n\n");
+        body.append("A new tournament has been created and is now available for participation:\n\n");
+        body.append("Tournament Details:\n");
+        body.append("- Name: ").append(tournament.getName()).append("\n");
+        body.append("- Category: ").append(tournament.getCategory()).append("\n");
+        body.append("- Difficulty: ").append(tournament.getDifficulty()).append("\n");
+        body.append("- Start Date: ").append(tournament.getStartDate()).append("\n");
+        body.append("- End Date: ").append(tournament.getEndDate()).append("\n");
+        body.append("- Minimum Passing Score: ").append(tournament.getMinPassingScore()).append("%\n");
+        body.append("- Created by: ").append(createdBy.getFirstName()).append(" ").append(createdBy.getLastName()).append("\n\n");
+
+        body.append("Ready to test your knowledge? Log in to the Quiz Tournament platform and start the quiz!\n\n");
+        body.append("Login here: ").append(frontendUrl).append("/login\n\n");
+        body.append("Good luck and have fun!\n\n");
+        body.append("Best regards,\n");
+        body.append("Quiz Tournament Team");
+
+        return body.toString();
+    }
+
+    /**
+     * Create email body for password reset
+     */
+    private String createPasswordResetEmailBody(User user, String resetUrl, String resetToken) {
+        StringBuilder body = new StringBuilder();
+        body.append("Hello ").append(user.getFirstName()).append(",\n\n");
+        body.append("You have requested to reset your password for your Quiz Tournament account.\n\n");
+        body.append("To reset your password, please click the link below:\n\n");
+        body.append(resetUrl).append("\n\n");
+        body.append("Alternatively, you can use this reset token: ").append(resetToken).append("\n\n");
+        body.append("This link will expire in 1 hour for security reasons.\n\n");
+        body.append("If you did not request this password reset, please ignore this email.\n\n");
+        body.append("Best regards,\n");
+        body.append("Quiz Tournament Team");
+
+        return body.toString();
+    }
+
+    /**
+     * Create email body for welcome message
+     */
+    private String createWelcomeEmailBody(User user) {
+        StringBuilder body = new StringBuilder();
+        body.append("Welcome to Quiz Tournament, ").append(user.getFirstName()).append("!\n\n");
+        body.append("Thank you for joining our quiz community. Your account has been successfully created.\n\n");
+        body.append("Account Details:\n");
+        body.append("- Username: ").append(user.getUsername()).append("\n");
+        body.append("- Email: ").append(user.getEmail()).append("\n");
+        body.append("- Role: ").append(user.getRole().name()).append("\n\n");
+
+        if (user.getRole() == UserRole.PLAYER) {
+            body.append("As a player, you can:\n");
+            body.append("- Participate in quiz tournaments\n");
+            body.append("- Track your progress and scores\n");
+            body.append("- View leaderboards and compete with others\n");
+            body.append("- Like your favorite tournaments\n\n");
+        } else if (user.getRole() == UserRole.ADMIN) {
+            body.append("As an admin, you can:\n");
+            body.append("- Create and manage tournaments\n");
+            body.append("- View tournament statistics\n");
+            body.append("- Manage user accounts\n");
+            body.append("- Monitor quiz participation\n\n");
