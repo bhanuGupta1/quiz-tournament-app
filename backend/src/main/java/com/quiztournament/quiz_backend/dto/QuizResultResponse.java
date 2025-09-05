@@ -141,3 +141,74 @@ public class QuizResultResponse {
 
     public void setCompletedAt(LocalDateTime completedAt) {
         this.completedAt = completedAt;
+    }
+
+    public Map<Integer, String> getUserAnswers() {
+        return userAnswers;
+    }
+
+    public void setUserAnswers(Map<Integer, String> userAnswers) {
+        this.userAnswers = userAnswers;
+    }
+
+    public Map<Integer, String> getCorrectAnswers() {
+        return correctAnswers;
+    }
+
+    public void setCorrectAnswers(Map<Integer, String> correctAnswers) {
+        this.correctAnswers = correctAnswers;
+    }
+
+    public Map<Integer, Boolean> getAnswerResults() {
+        return answerResults;
+    }
+
+    public void setAnswerResults(Map<Integer, Boolean> answerResults) {
+        this.answerResults = answerResults;
+    }
+
+    // Helper methods
+    public String getGrade() {
+        if (percentage >= 90) return "A+";
+        else if (percentage >= 85) return "A";
+        else if (percentage >= 80) return "B+";
+        else if (percentage >= 75) return "B";
+        else if (percentage >= 70) return "C+";
+        else if (percentage >= 65) return "C";
+        else if (percentage >= 60) return "D+";
+        else if (percentage >= 50) return "D";
+        else return "F";
+    }
+
+    public String getPerformanceMessage() {
+        if (passed) {
+            if (percentage >= 90) return "Outstanding performance! You're a quiz champion!";
+            else if (percentage >= 80) return "Great job! You passed with flying colors!";
+            else return "Well done! You successfully passed the tournament!";
+        } else {
+            return "You didn't pass this time, but keep practicing and try again!";
+        }
+    }
+
+    public int getCorrectAnswerCount() {
+        return score != null ? score : 0;
+    }
+
+    public int getIncorrectAnswerCount() {
+        return totalQuestions - getCorrectAnswerCount();
+    }
+
+    @Override
+    public String toString() {
+        return "QuizResultResponse{" +
+                "tournamentId=" + tournamentId +
+                ", tournamentName='" + tournamentName + '\'' +
+                ", playerName='" + playerName + '\'' +
+                ", score=" + score +
+                ", totalQuestions=" + totalQuestions +
+                ", percentage=" + percentage +
+                ", passed=" + passed +
+                ", completedAt=" + completedAt +
+                '}';
+    }
+}
