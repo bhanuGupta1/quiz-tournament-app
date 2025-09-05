@@ -106,4 +106,88 @@ public class QuestionService {
 
         if (questionNumber < 1 || questionNumber > session.getQuestions().size()) {
             throw new RuntimeException("Invalid question number: " + questionNumber);
+        }
+
+        OpenTDBQuestion question = session.getQuestions().get(questionNumber - 1);
+        return QuestionResponse.fromOpenTDBQuestionOrdered(question, questionNumber, session.getQuestions().size());
+    }
+
+    /**
+     * Validate an answer for a specific question
+     * @param tournamentId Tournament ID
+     * @param questionNumber Question number (1-based)
+     * @param userAnswer User's answer
+     * @return Answer validation result
+     */
+    public AnswerValidationResult validateAnswer(Long tournamentId, Integer questionNumber, String userAnswer) {
+        User currentUser = getCurrentUser();
+        String sessionKey = getSessionKey(currentUser.getId(), tournamentId);
+
+        UserQuizSession session = userQuizSessions.get(sessionKey);
+        if (session == null) {
+            throw new RuntimeException("No active quiz session found");
+        }
+
+        if (questionNumber < 1 || questionNumber > session.getQuestions().size()) {
+            throw new RuntimeException("Invalid question number: " + questionNumber);
+        }
+
+        OpenTDBQuestion question = session.getQuestions().get(questionNumber - 1);
+        boolean isCorrect = question.isCorrectAnswer(userAnswer);
+
+        // Store answer in session
+        session.recordAnswer(questionNumber, userAnswer, isCorrect);
+
+        return new AnswerValidationResult(
+                isCorrect,
+                question.getCorrectAnswer(),
+                userAnswer,
+                questionNumber,
+                session.getCorrectAnswerCount(),
+                session.getQuestions().size()
+        );
+    }
+
+    /**
+     * Get quiz session status for a user
+     * @param tournamentId Tournament ID
+     * @return Quiz session status
+     */
+    public QuizSessionStatus getQuizSessionStatus(Long tournamentId) {
+        User currentUser = getCurrentUser();
+        String sessionKey = getSessionKey(currentUser.getId(), tournamentId);
+
+        UserQuizSession session = userQuizSessions.get(sessionKey);
+        if (session == null) {
+            return new QuizSessionStatus(false, 0, 0, 0, false);
+        }
+
+        return new QuizSessionStatus(
+                true,
+                session.getCurrentQuestionNumber(),
+                session.getCorrectAnswerCount(),
+                session.getQuestions().size(),
+                session.isCompleted()
+        );
+    }
+
+    /**
+     * Complete quiz and calculate final score
+     * @param tournamentId Tournament ID
+     * @return Final quiz result
+     */
+    public QuizCompletionResult completeQuiz(Long tournamentId) {
+        User currentUser = getCurrentUser();
+        String sessionKey = getSessionKey(currentUser.getId(), tournamentId);
+
+        UserQuizSession session = userQuizSessions.get(sessionKey);
+        if (session == null) {
+            throw new RuntimeException("No active quiz session found");
+        }
+
+        if (!session.isCompleted()) {
+            throw new RuntimeException("Quiz is not yet completed. Answer all questions first.");
+        }
+
+        Tournament tournament = tournamentRepository.findById(tournamentId)
 }
