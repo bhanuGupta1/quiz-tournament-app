@@ -97,4 +97,80 @@ public class QuestionController {
             responseBody.put("correct", result.isCorrect());
             responseBody.put("correctAnswer", result.getCorrectAnswer());
             responseBody.put("userAnswer", result.getUserAnswer());
+            responseBody.put("questionNumber", result.getQuestionNumber());
+            responseBody.put("currentScore", result.getCorrectCount());
+            responseBody.put("totalQuestions", result.getTotalQuestions());
+            responseBody.put("success", true);
+
+            if (result.isCorrect()) {
+                responseBody.put("message", "Correct! Well done!");
+            } else {
+                responseBody.put("message", "Incorrect. The correct answer was: " + result.getCorrectAnswer());
+            }
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get quiz session status (Player only)
+     * GET /api/tournaments/{id}/session
+     */
+    @GetMapping("/{id}/session")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> getQuizSessionStatus(@PathVariable Long id) {
+        try {
+            QuestionService.QuizSessionStatus status = questionService.getQuizSessionStatus(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("active", status.isActive());
+            responseBody.put("currentQuestion", status.getCurrentQuestion());
+            responseBody.put("correctAnswers", status.getCorrectAnswers());
+            responseBody.put("totalQuestions", status.getTotalQuestions());
+            responseBody.put("completed", status.isCompleted());
+            responseBody.put("tournamentId", id);
+            responseBody.put("success", true);
+
+            if (status.isCompleted()) {
+                responseBody.put("message", "Quiz completed! Submit to see your final score.");
+            } else if (status.isActive()) {
+                responseBody.put("message", "Quiz in progress. Question " + status.getCurrentQuestion() + " of " + status.getTotalQuestions());
+            } else {
+                responseBody.put("message", "No active quiz session found.");
+            }
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Complete quiz and get final results (Player only)
+     * POST /api/tournaments/{id}/complete
+     */
+    @PostMapping("/{id}/complete")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> completeQuiz(@PathVariable Long id) {
+        try {
+            QuestionService.QuizCompletionResult result = questionService.completeQuiz(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("score", result.getCorrectAnswers());
+            responseBody.put("totalQuestions", result.getTotalQuestions());
+            responseBody.put("percentage", Math.round(result.getPercentage() * 100.0) / 100.0);
+            responseBody.put("passed", result.isPassed());
+            responseBody.put("minPassingScore", result.getMinPassingScore());
+            responseBody.put("answerHistory", result.getAnswerHistory());
+            responseBody.put("tournamentId", id);
+            responseBody.put("success", true);
+
 }
