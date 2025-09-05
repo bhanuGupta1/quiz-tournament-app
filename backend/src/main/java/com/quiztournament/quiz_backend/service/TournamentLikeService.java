@@ -176,3 +176,91 @@ public class TournamentLikeService {
 
         return response;
     }
+
+    /**
+     * Get tournaments liked by current user
+     * @return List of liked tournaments
+     */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getUserLikedTournaments() {
+        User currentUser = getCurrentUser();
+        List<TournamentLike> likes = tournamentLikeRepository.findByUserOrderByCreatedAtDesc(currentUser);
+
+        return likes.stream().map(like -> {
+            Map<String, Object> tournamentInfo = new HashMap<>();
+            Tournament tournament = like.getTournament();
+
+            tournamentInfo.put("tournamentId", tournament.getId());
+            tournamentInfo.put("tournamentName", tournament.getName());
+            tournamentInfo.put("category", tournament.getCategory());
+            tournamentInfo.put("difficulty", tournament.getDifficulty());
+            tournamentInfo.put("status", tournament.getStatus().name());
+            tournamentInfo.put("likedAt", like.getCreatedAt());
+            tournamentInfo.put("totalLikes", tournamentLikeRepository.countByTournament(tournament));
+
+            return tournamentInfo;
+        }).collect(Collectors.toList());
+    }
+
+    /**
+     * Get most liked tournaments
+     * @param limit Maximum number of tournaments to return
+     * @return List of popular tournaments
+     */
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getMostLikedTournaments(int limit) {
+        List<Object[]> results = tournamentLikeRepository.findMostLikedTournaments();
+
+        return results.stream()
+                .limit(limit)
+                .map(result -> {
+                    Tournament tournament = (Tournament) result[0];
+                    Long likeCount = (Long) result[1];
+
+                    Map<String, Object> tournamentInfo = new HashMap<>();
+                    tournamentInfo.put("tournamentId", tournament.getId());
+                    tournamentInfo.put("tournamentName", tournament.getName());
+                    tournamentInfo.put("category", tournament.getCategory());
+                    tournamentInfo.put("difficulty", tournament.getDifficulty());
+                    tournamentInfo.put("status", tournament.getStatus().name());
+                    tournamentInfo.put("likeCount", likeCount);
+                    tournamentInfo.put("createdBy", tournament.getCreatedBy().getUsername());
+
+                    return tournamentInfo;
+                }).collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournament like statistics
+     * @param tournamentId Tournament ID
+     * @return Detailed like statistics
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Object> getTournamentLikeStatistics(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        List<TournamentLike> likes = tournamentLikeRepository.findByTournament(tournament);
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("tournamentId", tournamentId);
+        stats.put("tournamentName", tournament.getName());
+        stats.put("totalLikes", likes.size());
+
+        if (!likes.isEmpty()) {
+            // Group likes by date for trend analysis
+            Map<String, Long> dailyLikes = likes.stream()
+                    .collect(Collectors.groupingBy(
+                            like -> like.getCreatedAt().toLocalDate().toString(),
+                            Collectors.counting()
+                    ));
+
+            stats.put("dailyLikeTrends", dailyLikes);
+            stats.put("firstLikedAt", likes.get(likes.size() - 1).getCreatedAt());
+            stats.put("lastLikedAt", likes.get(0).getCreatedAt());
+        }
+
+        return stats;
+    }
+
+    /**
