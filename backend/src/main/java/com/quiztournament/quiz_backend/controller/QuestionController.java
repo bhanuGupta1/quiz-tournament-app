@@ -250,3 +250,79 @@ public class QuestionController {
      * Get question cache statistics (Admin only)
      * GET /api/tournaments/cache-stats
      */
+    @GetMapping("/cache-stats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getCacheStatistics() {
+        try {
+            Map<String, Object> stats = questionService.getCacheStatistics();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("statistics", stats);
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Clear question cache for a tournament (Admin only)
+     * DELETE /api/tournaments/{id}/cache
+     */
+    @DeleteMapping("/{id}/cache")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> clearTournamentCache(@PathVariable Long id) {
+        try {
+            questionService.clearTournamentCache(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("message", "Cache cleared for tournament " + id);
+            responseBody.put("tournamentId", id);
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Health check for question service
+     * GET /api/tournaments/questions/health
+     */
+    @GetMapping("/questions/health")
+    public ResponseEntity<?> healthCheck() {
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Question service is running");
+        response.put("timestamp", System.currentTimeMillis());
+        response.put("apiConnected", openTDBService.testApiConnectivity());
+        response.put("success", true);
+        return ResponseEntity.ok(response);
+    }
+
+    // Inner class for answer submission request
+    public static class AnswerSubmissionRequest {
+        private String answer;
+
+        public AnswerSubmissionRequest() {}
+
+        public AnswerSubmissionRequest(String answer) {
+            this.answer = answer;
+        }
+
+        public String getAnswer() {
+            return answer;
+        }
+
+        public void setAnswer(String answer) {
+            this.answer = answer;
+        }
+    }
+}
