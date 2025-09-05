@@ -106,4 +106,88 @@ public class QuizParticipationController {
     @PreAuthorize("hasRole('PLAYER')")
     public ResponseEntity<?> getUserQuizHistory() {
         try {
-}
+            List<QuizResultResponse> history = quizParticipationService.getUserQuizHistory();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("quizHistory", history);
+            responseBody.put("totalParticipated", history.size());
+
+            // Calculate user statistics
+            if (!history.isEmpty()) {
+                long passedCount = history.stream().mapToLong(quiz -> quiz.getPassed() ? 1 : 0).sum();
+                double averageScore = history.stream().mapToDouble(QuizResultResponse::getPercentage).average().orElse(0.0);
+
+                responseBody.put("passedCount", passedCount);
+                responseBody.put("failedCount", history.size() - passedCount);
+                responseBody.put("averageScore", Math.round(averageScore * 100.0) / 100.0);
+                responseBody.put("passRate", (passedCount * 100.0) / history.size());
+            }
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournaments user has participated in (Player only)
+     * GET /api/participation/my-tournaments
+     */
+    @GetMapping("/my-tournaments")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> getUserParticipatedTournaments() {
+        try {
+            List<Tournament> tournaments = quizParticipationService.getUserParticipatedTournaments();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("count", tournaments.size());
+            responseBody.put("message", "Tournaments you have completed");
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get available tournaments for participation (Player only)
+     * GET /api/participation/available-tournaments
+     */
+    @GetMapping("/available-tournaments")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> getUserAvailableTournaments() {
+        try {
+            List<Tournament> tournaments = quizParticipationService.getUserAvailableTournaments();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("tournaments", tournaments);
+            responseBody.put("count", tournaments.size());
+            responseBody.put("message", "Tournaments available for participation");
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get user's result for specific tournament (Player only)
+     * GET /api/participation/tournaments/{id}/my-result
+     */
+    @GetMapping("/tournaments/{id}/my-result")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> getUserTournamentResult(@PathVariable Long id) {
+        try {
