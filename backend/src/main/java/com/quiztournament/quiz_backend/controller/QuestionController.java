@@ -173,4 +173,80 @@ public class QuestionController {
             responseBody.put("tournamentId", id);
             responseBody.put("success", true);
 
-}
+            if (result.isPassed()) {
+                responseBody.put("message", "Congratulations! You passed the quiz with " +
+                        result.getCorrectAnswers() + "/" + result.getTotalQuestions() + " correct answers!");
+            } else {
+                responseBody.put("message", "Quiz completed. You scored " +
+                        result.getCorrectAnswers() + "/" + result.getTotalQuestions() +
+                        ". You need " + result.getMinPassingScore() + "% to pass.");
+            }
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get available categories for tournaments (Admin only)
+     * GET /api/tournaments/categories
+     */
+    @GetMapping("/categories")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getAvailableCategories() {
+        try {
+            Map<String, String> categories = openTDBService.getAvailableCategories();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("categories", categories);
+            responseBody.put("count", categories.size());
+            responseBody.put("success", true);
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Test OpenTDB API connectivity (Admin only)
+     * GET /api/tournaments/test-api
+     */
+    @GetMapping("/test-api")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> testApiConnectivity() {
+        try {
+            boolean connected = openTDBService.testApiConnectivity();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("connected", connected);
+            responseBody.put("apiUrl", "https://opentdb.com/api.php");
+            responseBody.put("success", true);
+
+            if (connected) {
+                responseBody.put("message", "OpenTDB API is accessible and working correctly.");
+            } else {
+                responseBody.put("message", "OpenTDB API is not accessible. Using fallback questions.");
+            }
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            errorResponse.put("connected", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get question cache statistics (Admin only)
+     * GET /api/tournaments/cache-stats
+     */
