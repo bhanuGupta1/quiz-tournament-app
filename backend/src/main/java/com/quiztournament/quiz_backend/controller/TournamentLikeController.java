@@ -87,4 +87,73 @@ public class TournamentLikeController {
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             Map<String, Object> errorResponse = new HashMap<>();
-}
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournaments liked by current user (Player only)
+     * GET /api/tournaments/my-likes
+     */
+    @GetMapping("/my-likes")
+    @PreAuthorize("hasRole('PLAYER')")
+    public ResponseEntity<?> getUserLikedTournaments() {
+        try {
+            List<Map<String, Object>> likedTournaments = tournamentLikeService.getUserLikedTournaments();
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("likedTournaments", likedTournaments);
+            responseBody.put("count", likedTournaments.size());
+            responseBody.put("message", "Your liked tournaments");
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get most liked tournaments (All users)
+     * GET /api/tournaments/popular
+     */
+    @GetMapping("/popular")
+    public ResponseEntity<?> getMostLikedTournaments(@RequestParam(defaultValue = "10") int limit) {
+        try {
+            List<Map<String, Object>> popularTournaments = tournamentLikeService.getMostLikedTournaments(
+                    Math.min(limit, 50) // Max 50 results
+            );
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("popularTournaments", popularTournaments);
+            responseBody.put("count", popularTournaments.size());
+            responseBody.put("message", "Most popular tournaments");
+
+            return ResponseEntity.ok(responseBody);
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("error", e.getMessage());
+            errorResponse.put("success", false);
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    /**
+     * Get tournament like statistics (Admin only)
+     * GET /api/tournaments/{id}/like-statistics
+     */
+    @GetMapping("/{id}/like-statistics")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getTournamentLikeStatistics(@PathVariable Long id) {
+        try {
+            Map<String, Object> statistics = tournamentLikeService.getTournamentLikeStatistics(id);
+
+            Map<String, Object> responseBody = new HashMap<>();
+            responseBody.put("success", true);
+            responseBody.put("statistics", statistics);
