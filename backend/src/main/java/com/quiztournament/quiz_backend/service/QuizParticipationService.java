@@ -108,4 +108,84 @@ public class QuizParticipationService {
 
         // Validate and calculate score
         Map<Integer, String> userAnswers = new HashMap<>();
+        Map<Integer, String> correctAnswers = new HashMap<>();
+        Map<Integer, Boolean> answerResults = new HashMap<>();
+        int correctCount = 0;
+
+        for (QuizAnswerRequest answer : answers) {
+            if (answer.getQuestionNumber() < 1 || answer.getQuestionNumber() > 10) {
+                throw new RuntimeException("Invalid question number: " + answer.getQuestionNumber());
+            }
+
+            // Validate answer with QuestionService
+            QuestionService.AnswerValidationResult result = questionService.validateAnswer(
+                    tournamentId, answer.getQuestionNumber(), answer.getAnswer()
+            );
+
+            userAnswers.put(answer.getQuestionNumber(), answer.getAnswer());
+            correctAnswers.put(answer.getQuestionNumber(), result.getCorrectAnswer());
+            answerResults.put(answer.getQuestionNumber(), result.isCorrect());
+
+            if (result.isCorrect()) {
+                correctCount++;
+            }
+        }
+
+        // Calculate percentage and pass/fail
+        double percentage = (correctCount / 10.0) * 100.0;
+        boolean passed = percentage >= tournament.getMinPassingScore();
+
+        // Save score to database
+        UserTournamentScore userScore = new UserTournamentScore(currentUser, tournament, correctCount);
+        userScore.setPassed(passed);
+        userScore.setCompletedAt(LocalDateTime.now());
+
+        UserTournamentScore savedScore = userTournamentScoreRepository.save(userScore);
+
+        // Clean up quiz session
+        questionService.clearTournamentCache(tournamentId);
+
+        // Return detailed result
+        return new QuizResultResponse(savedScore, userAnswers, correctAnswers, answerResults);
+    }
+
+    /**
+     * Get user's quiz history
+     * @return List of completed quizzes for current user
+     */
+    @Transactional(readOnly = true)
+    public List<QuizResultResponse> getUserQuizHistory() {
+        User currentUser = getCurrentUser();
+        List<UserTournamentScore> scores = userTournamentScoreRepository.findByUserOrderByCompletedAtDesc(currentUser);
+
+        return scores.stream()
+                .map(QuizResultResponse::fromUserTournamentScore)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournament leaderboard
+     * @param tournamentId Tournament ID
+     * @return Ordered list of top scores
+     */
+    @Transactional(readOnly = true)
+    public List<QuizResultResponse> getTournamentLeaderboard(Long tournamentId) {
+        Tournament tournament = tournamentRepository.findById(tournamentId)
+                .orElseThrow(() -> new RuntimeException("Tournament not found with id: " + tournamentId));
+
+        List<UserTournamentScore> scores = userTournamentScoreRepository.findByTournamentOrderByScoreDesc(tournament);
+
+        return scores.stream()
+                .map(QuizResultResponse::fromUserTournamentScore)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Get tournament leaderboard with limit
+     * @param tournamentId Tournament ID
+     * @param limit Maximum number of results
+     * @return Top scores limited to specified count
+     */
+    @Transactional(readOnly = true)
+    public List<QuizResultResponse> getTopScores(Long tournamentId, int limit) {
 }
