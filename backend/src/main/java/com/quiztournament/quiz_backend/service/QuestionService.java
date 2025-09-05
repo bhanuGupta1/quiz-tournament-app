@@ -275,3 +275,87 @@ public class QuestionService {
     /**
      * Clear all cached questions (useful for testing or memory management)
      */
+    public void clearAllCache() {
+        tournamentQuestionsCache.clear();
+    }
+
+    /**
+     * Get cache statistics
+     */
+    public Map<String, Object> getCacheStatistics() {
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("cachedTournaments", tournamentQuestionsCache.size());
+        stats.put("activeQuizSessions", userQuizSessions.size());
+        return stats;
+    }
+
+    // Inner classes for session management
+
+    /**
+     * Represents a user's quiz session
+     */
+    private static class UserQuizSession {
+        private final Long userId;
+        private final Long tournamentId;
+        private final List<OpenTDBQuestion> questions;
+        private final Map<Integer, UserAnswer> answers;
+        private final long startTime;
+
+        public UserQuizSession(Long userId, Long tournamentId, List<OpenTDBQuestion> questions) {
+            this.userId = userId;
+            this.tournamentId = tournamentId;
+            this.questions = questions;
+            this.answers = new HashMap<>();
+            this.startTime = System.currentTimeMillis();
+        }
+
+        public void recordAnswer(int questionNumber, String answer, boolean isCorrect) {
+            answers.put(questionNumber, new UserAnswer(answer, isCorrect, System.currentTimeMillis()));
+        }
+
+        public int getCurrentQuestionNumber() {
+            return answers.size() + 1;
+        }
+
+        public int getCorrectAnswerCount() {
+            return (int) answers.values().stream()
+                    .filter(UserAnswer::isCorrect)
+                    .count();
+        }
+
+        public boolean isCompleted() {
+            return answers.size() >= questions.size();
+        }
+
+        public List<OpenTDBQuestion> getQuestions() {
+            return questions;
+        }
+
+        public Map<Integer, UserAnswer> getAnswerHistory() {
+            return new HashMap<>(answers);
+        }
+    }
+
+    /**
+     * Represents a user's answer to a question
+     */
+    public static class UserAnswer {
+        private final String answer;
+        private final boolean correct;
+        private final long timestamp;
+
+        public UserAnswer(String answer, boolean correct, long timestamp) {
+            this.answer = answer;
+            this.correct = correct;
+            this.timestamp = timestamp;
+        }
+
+        public String getAnswer() { return answer; }
+        public boolean isCorrect() { return correct; }
+        public long getTimestamp() { return timestamp; }
+    }
+
+    /**
+     * Result of answer validation
+     */
+    public static class AnswerValidationResult {
