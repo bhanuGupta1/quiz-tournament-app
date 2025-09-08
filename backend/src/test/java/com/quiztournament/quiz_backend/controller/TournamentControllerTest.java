@@ -234,3 +234,81 @@ class TournamentControllerTest {
         verify(tournamentService).updateTournament(eq(1L), any(TournamentUpdateRequest.class));
     }
 
+    @Test
+    @WithMockUser(roles = "PLAYER")
+    void updateTournament_PlayerRole_Forbidden() throws Exception {
+        // When & Then
+        mockMvc.perform(put("/api/tournaments/1")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateRequest)))
+                .andExpect(status().isForbidden());
+
+        verify(tournamentService, never()).updateTournament(anyLong(), any(TournamentUpdateRequest.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void deleteTournament_Success() throws Exception {
+        // Given
+        doNothing().when(tournamentService).deleteTournament(1L);
+
+        // When & Then
+        mockMvc.perform(delete("/api/tournaments/1")
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Tournament deleted successfully"));
+
+        verify(tournamentService).deleteTournament(1L);
+    }
+
+    @Test
+    @WithMockUser(roles = "PLAYER")
+    void deleteTournament_PlayerRole_Forbidden() throws Exception {
+        // When & Then
+        mockMvc.perform(delete("/api/tournaments/1")
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        verify(tournamentService, never()).deleteTournament(anyLong());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void getTournamentsByStatus_Success() throws Exception {
+        // Given
+        List<TournamentResponse> upcomingTournaments = List.of(tournamentResponse);
+        when(tournamentService.getTournamentsByStatus(TournamentStatus.UPCOMING))
+                .thenReturn(upcomingTournaments);
+
+        // When & Then
+        mockMvc.perform(get("/api/tournaments/status/upcoming"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.tournaments").isArray())
+                .andExpect(jsonPath("$.tournaments[0].id").value(1L))
+                .andExpect(jsonPath("$.status").value("upcoming"))
+                .andExpect(jsonPath("$.count").value(1));
+
+        verify(tournamentService).getTournamentsByStatus(TournamentStatus.UPCOMING);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void getTournamentsByStatus_InvalidStatus_BadRequest() throws Exception {
+        // When & Then
+        mockMvc.perform(get("/api/tournaments/status/invalid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error").value("Invalid status. Valid statuses are: upcoming, ongoing, past"));
+
+        verify(tournamentService, never()).getTournamentsByStatus(any(TournamentStatus.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void getMyTournaments_Success() throws Exception {
+        // Given
+        List<TournamentResponse> myTournaments = List.of(tournamentResponse);
+        when(tournamentService.getMyTournaments()).thenReturn(myTournaments);
