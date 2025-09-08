@@ -215,3 +215,76 @@ class TournamentServiceTest {
         when(userRepository.findById(adminUser.getId())).thenReturn(Optional.of(adminUser));
         when(tournamentRepository.save(any(Tournament.class))).thenReturn(tournament);
 
+        try (MockedStatic<SecurityContextHolder> mockedSecurityContext = mockStatic(SecurityContextHolder.class)) {
+            mockedSecurityContext.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getPrincipal()).thenReturn(userPrincipal);
+
+            // When
+            TournamentResponse response = tournamentService.updateTournament(1L, updateRequest);
+
+            // Then
+            assertThat(response).isNotNull();
+            verify(tournamentRepository).save(any(Tournament.class));
+        }
+    }
+
+    @Test
+    void deleteTournament_Success() {
+        // Given
+        when(tournamentRepository.findById(1L)).thenReturn(Optional.of(tournament));
+        when(userPrincipal.getId()).thenReturn(adminUser.getId());
+        when(userRepository.findById(adminUser.getId())).thenReturn(Optional.of(adminUser));
+        when(tournamentRepository.countParticipants(1L)).thenReturn(0L);
+
+        try (MockedStatic<SecurityContextHolder> mockedSecurityContext = mockStatic(SecurityContextHolder.class)) {
+            mockedSecurityContext.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getPrincipal()).thenReturn(userPrincipal);
+
+            // When
+            tournamentService.deleteTournament(1L);
+
+            // Then
+            verify(tournamentRepository).delete(tournament);
+        }
+    }
+
+    @Test
+    void deleteTournament_WithParticipants_ThrowsException() {
+        // Given
+        when(tournamentRepository.findById(1L)).thenReturn(Optional.of(tournament));
+        when(userPrincipal.getId()).thenReturn(adminUser.getId());
+        when(userRepository.findById(adminUser.getId())).thenReturn(Optional.of(adminUser));
+        when(tournamentRepository.countParticipants(1L)).thenReturn(5L);
+
+        try (MockedStatic<SecurityContextHolder> mockedSecurityContext = mockStatic(SecurityContextHolder.class)) {
+            mockedSecurityContext.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getPrincipal()).thenReturn(userPrincipal);
+
+            // When & Then
+            assertThatThrownBy(() -> tournamentService.deleteTournament(1L))
+                    .isInstanceOf(RuntimeException.class)
+                    .hasMessageContaining("Cannot delete tournament with existing participants");
+        }
+    }
+
+    @Test
+    void getTournamentsByStatus_UpcomingTournaments() {
+        // Given
+        List<Tournament> upcomingTournaments = List.of(tournament);
+        when(tournamentRepository.findUpcomingTournaments(any(LocalDate.class))).thenReturn(upcomingTournaments);
+        when(tournamentRepository.countParticipants(anyLong())).thenReturn(0L);
+        when(tournamentRepository.getAverageScore(anyLong())).thenReturn(null);
+        when(tournamentRepository.countLikes(anyLong())).thenReturn(2L);
+
+        // When
+        List<TournamentResponse> responses = tournamentService.getTournamentsByStatus(TournamentStatus.UPCOMING);
+
+        // Then
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).getStatus()).isEqualTo(TournamentStatus.UPCOMING);
+        verify(tournamentRepository).findUpcomingTournaments(any(LocalDate.class));
+    }
+
