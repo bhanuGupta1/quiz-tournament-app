@@ -77,3 +77,81 @@ class TournamentControllerTest {
         tournamentResponse.setCreatedBy("admin");
         tournamentResponse.setCreatedAt(LocalDateTime.now());
         tournamentResponse.setParticipantCount(0L);
+        tournamentResponse.setAverageScore(0.0);
+        tournamentResponse.setLikeCount(0L);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void createTournament_Success() throws Exception {
+        // Given
+        when(tournamentService.createTournament(any(TournamentCreateRequest.class)))
+                .thenReturn(tournamentResponse);
+
+        // When & Then
+        mockMvc.perform(post("/api/tournaments")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Tournament created successfully"))
+                .andExpect(jsonPath("$.tournament.id").value(1L))
+                .andExpect(jsonPath("$.tournament.name").value("Test Tournament"))
+                .andExpect(jsonPath("$.tournament.category").value("science"))
+                .andExpect(jsonPath("$.tournament.difficulty").value("medium"));
+
+        verify(tournamentService).createTournament(any(TournamentCreateRequest.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "PLAYER")
+    void createTournament_PlayerRole_Forbidden() throws Exception {
+        // When & Then
+        mockMvc.perform(post("/api/tournaments")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createRequest)))
+                .andExpect(status().isForbidden());
+
+        verify(tournamentService, never()).createTournament(any(TournamentCreateRequest.class));
+    }
+
+    @Test
+    void createTournament_NoAuthentication_Unauthorized() throws Exception {
+        // When & Then
+        mockMvc.perform(post("/api/tournaments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createRequest)))
+                .andExpect(status().isUnauthorized());
+
+        verify(tournamentService, never()).createTournament(any(TournamentCreateRequest.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void createTournament_ValidationError_BadRequest() throws Exception {
+        // Given - Invalid request (missing name)
+        TournamentCreateRequest invalidRequest = new TournamentCreateRequest();
+        invalidRequest.setCategory("science");
+        invalidRequest.setDifficulty("medium");
+        invalidRequest.setStartDate(LocalDate.now().plusDays(5));
+        invalidRequest.setEndDate(LocalDate.now().plusDays(10));
+        invalidRequest.setMinPassingScore(70.0);
+
+        // When & Then
+        mockMvc.perform(post("/api/tournaments")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
+                .andExpect(status().isBadRequest());
+
+        verify(tournamentService, never()).createTournament(any(TournamentCreateRequest.class));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void getAllTournaments_Success() throws Exception {
+        // Given
+        List<TournamentResponse> tournaments = List.of(tournamentResponse);
+        when(tournamentService.getAllTournaments()).thenReturn(tournaments);
