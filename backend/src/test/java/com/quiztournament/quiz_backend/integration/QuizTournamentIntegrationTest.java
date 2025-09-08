@@ -70,3 +70,75 @@ class QuizTournamentIntegrationTest {
         MvcResult adminResult = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(adminLogin)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        Map<String, Object> adminResponse = objectMapper.readValue(
+                adminResult.getResponse().getContentAsString(), Map.class);
+        adminToken = (String) adminResponse.get("token");
+    }
+
+    @Test
+    @Transactional
+    void completeWorkflow_PlayerRegistrationToQuizCompletion() throws Exception {
+        // Step 1: Register a new player
+        RegisterRequest playerRegister = new RegisterRequest();
+        playerRegister.setUsername("testplayer");
+        playerRegister.setFirstName("Test");
+        playerRegister.setLastName("Player");
+        playerRegister.setEmail("player@test.com");
+        playerRegister.setPassword("password123");
+        playerRegister.setCity("Auckland");
+        playerRegister.setPreferredCategory("science");
+
+        mockMvc.perform(post("/api/auth/register/player")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(playerRegister)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Player user registered successfully"));
+
+        // Step 2: Login as player
+        LoginRequest playerLogin = new LoginRequest("testplayer", "password123");
+        MvcResult playerResult = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(playerLogin)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Login successful"))
+                .andReturn();
+
+        Map<String, Object> playerResponse = objectMapper.readValue(
+                playerResult.getResponse().getContentAsString(), Map.class);
+        playerToken = (String) playerResponse.get("token");
+
+        // Step 3: Admin creates a tournament
+        TournamentCreateRequest tournamentRequest = new TournamentCreateRequest();
+        tournamentRequest.setName("Integration Test Tournament");
+        tournamentRequest.setCategory("science");
+        tournamentRequest.setDifficulty("medium");
+        tournamentRequest.setStartDate(LocalDate.now());
+        tournamentRequest.setEndDate(LocalDate.now().plusDays(7));
+        tournamentRequest.setMinPassingScore(70.0);
+
+        MvcResult tournamentResult = mockMvc.perform(post("/api/tournaments")
+                        .header("Authorization", "Bearer " + adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(tournamentRequest)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.tournament.name").value("Integration Test Tournament"))
+                .andReturn();
+
+        Map<String, Object> tournamentResponse = objectMapper.readValue(
+                tournamentResult.getResponse().getContentAsString(), Map.class);
+        Map<String, Object> tournament = (Map<String, Object>) tournamentResponse.get("tournament");
+        Integer tournamentId = (Integer) tournament.get("id");
+
+        // Step 4: Player checks tournament eligibility
+        mockMvc.perform(get("/api/participation/tournaments/" + tournamentId + "/eligibility")
+                        .header("Authorization", "Bearer " + playerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.canParticipate").value(true));
+
+        // Step 5: Player likes the tournament
