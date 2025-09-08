@@ -155,3 +155,82 @@ class TournamentControllerTest {
         // Given
         List<TournamentResponse> tournaments = List.of(tournamentResponse);
         when(tournamentService.getAllTournaments()).thenReturn(tournaments);
+
+        // When & Then
+        mockMvc.perform(get("/api/tournaments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.tournaments").isArray())
+                .andExpect(jsonPath("$.tournaments[0].id").value(1L))
+                .andExpect(jsonPath("$.tournaments[0].name").value("Test Tournament"))
+                .andExpect(jsonPath("$.count").value(1));
+
+        verify(tournamentService).getAllTournaments();
+    }
+
+    @Test
+    @WithMockUser(roles = "PLAYER")
+    void getAllTournaments_PlayerRole_Forbidden() throws Exception {
+        // When & Then
+        mockMvc.perform(get("/api/tournaments"))
+                .andExpect(status().isForbidden());
+
+        verify(tournamentService, never()).getAllTournaments();
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void getTournamentById_Success() throws Exception {
+        // Given
+        when(tournamentService.getTournamentById(1L)).thenReturn(tournamentResponse);
+
+        // When & Then
+        mockMvc.perform(get("/api/tournaments/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.tournament.id").value(1L))
+                .andExpect(jsonPath("$.tournament.name").value("Test Tournament"));
+
+        verify(tournamentService).getTournamentById(1L);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void getTournamentById_NotFound() throws Exception {
+        // Given
+        when(tournamentService.getTournamentById(999L))
+                .thenThrow(new RuntimeException("Tournament not found with id: 999"));
+
+        // When & Then
+        mockMvc.perform(get("/api/tournaments/999"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error").value("Tournament not found with id: 999"));
+
+        verify(tournamentService).getTournamentById(999L);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateTournament_Success() throws Exception {
+        // Given
+        TournamentResponse updatedResponse = new TournamentResponse();
+        updatedResponse.setId(1L);
+        updatedResponse.setName("Updated Tournament Name");
+        when(tournamentService.updateTournament(eq(1L), any(TournamentUpdateRequest.class)))
+                .thenReturn(updatedResponse);
+
+        // When & Then
+        mockMvc.perform(put("/api/tournaments/1")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updateRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.message").value("Tournament updated successfully"))
+                .andExpect(jsonPath("$.tournament.id").value(1L))
+                .andExpect(jsonPath("$.tournament.name").value("Updated Tournament Name"));
+
+        verify(tournamentService).updateTournament(eq(1L), any(TournamentUpdateRequest.class));
+    }
+
