@@ -70,3 +70,76 @@ class TournamentServiceTest {
         adminUser.setId(1L);
         adminUser.setUsername("admin");
         adminUser.setFirstName("Admin");
+        adminUser.setLastName("User");
+        adminUser.setEmail("admin@test.com");
+        adminUser.setRole(UserRole.ADMIN);
+
+        // Create test player user
+        playerUser = new User();
+        playerUser.setId(2L);
+        playerUser.setUsername("player");
+        playerUser.setFirstName("Player");
+        playerUser.setLastName("User");
+        playerUser.setEmail("player@test.com");
+        playerUser.setRole(UserRole.PLAYER);
+
+        // Create test tournament
+        tournament = new Tournament();
+        tournament.setId(1L);
+        tournament.setName("Test Tournament");
+        tournament.setCategory("science");
+        tournament.setDifficulty("medium");
+        tournament.setStartDate(LocalDate.now().plusDays(1));
+        tournament.setEndDate(LocalDate.now().plusDays(7));
+        tournament.setMinPassingScore(70.0);
+        tournament.setCreatedBy(adminUser);
+
+        // Create test request
+        createRequest = new TournamentCreateRequest();
+        createRequest.setName("New Tournament");
+        createRequest.setCategory("history");
+        createRequest.setDifficulty("easy");
+        createRequest.setStartDate(LocalDate.now().plusDays(2));
+        createRequest.setEndDate(LocalDate.now().plusDays(8));
+        createRequest.setMinPassingScore(60.0);
+    }
+
+    @Test
+    void createTournament_Success() {
+        // Given
+        when(userPrincipal.getId()).thenReturn(adminUser.getId());
+        when(userRepository.findById(adminUser.getId())).thenReturn(Optional.of(adminUser));
+        when(tournamentRepository.save(any(Tournament.class))).thenReturn(tournament);
+
+        // Mock security context
+        try (MockedStatic<SecurityContextHolder> mockedSecurityContext = mockStatic(SecurityContextHolder.class)) {
+            mockedSecurityContext.when(SecurityContextHolder::getContext).thenReturn(securityContext);
+            when(securityContext.getAuthentication()).thenReturn(authentication);
+            when(authentication.getPrincipal()).thenReturn(userPrincipal);
+
+            // When
+            TournamentResponse response = tournamentService.createTournament(createRequest);
+
+            // Then
+            assertThat(response).isNotNull();
+            assertThat(response.getName()).isEqualTo(tournament.getName());
+            assertThat(response.getCategory()).isEqualTo(tournament.getCategory());
+            assertThat(response.getDifficulty()).isEqualTo(tournament.getDifficulty());
+
+            verify(tournamentRepository).save(any(Tournament.class));
+            verify(emailService).sendNewTournamentNotification(any(Tournament.class), eq(adminUser));
+        }
+    }
+
+    @Test
+    void createTournament_NonAdminUser_ThrowsException() {
+        // Given
+        User nonAdminUser = new User();
+        nonAdminUser.setId(3L);
+        nonAdminUser.setRole(UserRole.PLAYER);
+
+        when(userPrincipal.getId()).thenReturn(nonAdminUser.getId());
+        when(userRepository.findById(nonAdminUser.getId())).thenReturn(Optional.of(nonAdminUser));
+
+        try (MockedStatic<SecurityContextHolder> mockedSecurityContext = mockStatic(SecurityContextHolder.class)) {
+            mockedSecurityContext.when(SecurityContextHolder::getContext).thenReturn(securityContext);
