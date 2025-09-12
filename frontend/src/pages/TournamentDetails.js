@@ -134,3 +134,70 @@ const TournamentDetails = () => {
             </Link>
           )}
         </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px' }}>
+          <div>
+            <strong>Start Date:</strong>
+            <div>{new Date(tournament.startDate).toLocaleDateString()}</div>
+          </div>
+          <div>
+            <strong>End Date:</strong>
+            <div>{new Date(tournament.endDate).toLocaleDateString()}</div>
+          </div>
+          <div>
+            <strong>Minimum Passing Score:</strong>
+            <div>{tournament.minPassingScore}%</div>
+          </div>
+          <div>
+            <strong>Created By:</strong>
+            <div>{tournament.createdBy?.username || 'Admin'}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Player-specific sections */}
+      {user.role === 'PLAYER' && (
+        <>
+          {/* Eligibility Status */}
+          {eligibility && (
+            <div className="card" style={{ marginBottom: '30px' }}>
+              <h3>Participation Status</h3>
+              {eligibility.eligible ? (
+                <div style={{ color: '#28a745' }}>
+                  ✅ You are eligible to participate in this tournament
+                </div>
+              ) : (
+                <div style={{ color: '#dc3545' }}>
+                  ❌ {eligibility.reason || 'You are not eligible to participate'}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* User Result */}
+          {userResult && (
+            <div className="card" style={{ marginBottom: '30px' }}>
+              <h3>Your Result</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px' }}>
+                <div style={{ textAlign: 'center' }}>
+                  <strong>Score</strong>
+                  <div style={{ fontSize: '2rem', fontWeight: 'bold', color: userResult.passed ? '#28a745' : '#dc3545' }}>
+                    {userResult.percentage}%
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <strong>Status</strong>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: userResult.passed ? '#28a745' : '#dc3545' }}>
+                    {userResult.passed ? 'PASSED' : 'FAILED'}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <strong>Grade</strong>
+                  <div style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
+                    {userResult.grade}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center' }}>
+                  <strong>Completed</strong>
+                  <div>{new Date(userResult.completedAt).toLocaleDateString()}</div>
+                </div>
