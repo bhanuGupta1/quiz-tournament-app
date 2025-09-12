@@ -76,3 +76,80 @@ const CreateTournament = () => {
       setLoading(false);
     }
   };
+
+  const categories = [
+    'Science', 'History', 'Sports', 'Entertainment', 
+    'Geography', 'Literature', 'Technology', 'General Knowledge',
+    'Mathematics', 'Art', 'Music', 'Movies'
+  ];
+
+  const difficulties = ['easy', 'medium', 'hard'];
+
+  return (
+    <div className="container" style={{ maxWidth: '600px', marginTop: '30px' }}>
+      <div className="card">
+        <h2>Create New Tournament</h2>
+        
+
+        
+        {error && (
+          <div style={{ 
+            background: '#f8d7da', 
+            color: '#721c24', 
+            padding: '12px', 
+            borderRadius: '4px', 
+            marginBottom: '20px' 
+          }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="name">Tournament Name *</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+              maxLength="100"
+              placeholder="Enter tournament name"
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="category">Category *</label>
+            <select
+              id="category"
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select a category</option>
+              {categories.map(category => (
+                <option key={category} value={category}>{category}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="difficulty">Difficulty *</label>
+            <select
+              id="difficulty"
+              name="difficulty"
+              value={formData.difficulty}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select difficulty</option>
+              {difficulties.map(difficulty => (
+                <option key={difficulty} value={difficulty}>
+                  {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+
