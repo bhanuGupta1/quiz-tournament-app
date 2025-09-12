@@ -151,3 +151,80 @@ const Quiz = () => {
   }
 
   if (error) {
+    return (
+      <div className="container">
+        <div className="card">
+          <h2>Error Loading Quiz</h2>
+          <p>{error}</p>
+          <div style={{ display: 'flex', gap: '15px', marginTop: '20px', flexWrap: 'wrap' }}>
+            <button 
+              onClick={() => {
+                setError('');
+                setLoading(true);
+                startQuiz();
+              }} 
+              className="btn btn-primary"
+            >
+              Try Again
+            </button>
+            <button 
+              onClick={async () => {
+                try {
+                  const response = await api.get(`/api/tournaments/questions/health`);
+                  alert(`API Health: ${JSON.stringify(response.data, null, 2)}`);
+                } catch (err) {
+                  alert(`API Error: ${err.message}`);
+                }
+              }} 
+              className="btn btn-info"
+              style={{ backgroundColor: '#17a2b8', color: 'white', border: '1px solid #17a2b8' }}
+            >
+              Test API
+            </button>
+            <button onClick={() => navigate('/dashboard')} className="btn btn-secondary">
+              Back to Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tournament && !loading) {
+    return (
+      <div className="container">
+        <div className="card">
+          <h2>Tournament not found</h2>
+          <button onClick={() => navigate('/dashboard')} className="btn btn-primary">
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (quizCompleted) {
+    // Handle case where quiz is completed but no results yet
+    if (!quizResults) {
+      return (
+        <div className="container">
+          <div style={{ textAlign: 'center', padding: '50px' }}>
+            <div className="loading-spinner" style={{ margin: '0 auto 20px' }}></div>
+            <h3>Processing Your Results...</h3>
+            <p>Please wait while we calculate your final score.</p>
+          </div>
+        </div>
+      );
+    }
+    // Ensure we have valid score data
+    const score = quizResults.score || 0;
+    const totalQuestions = quizResults.totalQuestions || questions.length || 0;
+    const percentage = quizResults.percentage || (totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0);
+    const passed = quizResults.passed !== undefined ? quizResults.passed : false;
+    
+    return (
+      <div className="container">
+        <div className="results">
+          <h2>🎯 Quiz Completed!</h2>
+          <div className="score">{percentage}%</div>
+          <p>
