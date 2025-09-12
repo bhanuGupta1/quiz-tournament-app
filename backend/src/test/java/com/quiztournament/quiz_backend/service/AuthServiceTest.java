@@ -270,8 +270,18 @@ class AuthServiceTest {
 
         authService.updatePassword(adminUser, newPassword);
 
-        // Then
         verify(passwordEncoder).encode(newPassword);
         verify(userRepository).save(adminUser);
+    }
+
+    // --- tiny reflection helper to inject @Autowired fields in tests without constructors ---
+    private static void inject(Object target, String fieldName, Object value) {
+        try {
+            var f = target.getClass().getDeclaredField(fieldName);
+            f.setAccessible(true);
+            f.set(target, value);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to inject field: " + fieldName, e);
+        }
     }
 }
