@@ -170,3 +170,89 @@ const ManageTournaments = () => {
               ))}
             </select>
           </div>
+        </div>
+      </div>
+
+      {/* Tournaments Grid */}
+      {filteredTournaments.length > 0 ? (
+        <div className="quiz-grid">
+          {filteredTournaments.map((tournament) => (
+            <div key={tournament.id} className="quiz-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
+                <h4 style={{ margin: 0, flex: 1 }}>{tournament.name}</h4>
+                <span 
+                  style={{ 
+                    padding: '4px 8px', 
+                    borderRadius: '4px', 
+                    fontSize: '12px', 
+                    fontWeight: 'bold',
+                    color: 'white',
+                    backgroundColor: getStatusColor(tournament.status)
+                  }}
+                >
+                  {tournament.status}
+                </span>
+              </div>
+              
+              <p>{tournament.category} • {tournament.difficulty.charAt(0).toUpperCase() + tournament.difficulty.slice(1)}</p>
+              
+              <div className="quiz-meta">
+                <span>Start: {new Date(tournament.startDate).toLocaleDateString()}</span>
+                <span>End: {new Date(tournament.endDate).toLocaleDateString()}</span>
+              </div>
+              
+              <div className="quiz-meta">
+                <span>Min Score: {tournament.minPassingScore}%</span>
+                <span>Created by: {tournament.createdBy?.username || 'Admin'}</span>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px', marginTop: '15px' }}>
+                <Link 
+                  to={`/tournament/${tournament.id}`} 
+                  className="btn btn-secondary"
+                  style={{ flex: 1, fontSize: '14px', padding: '8px' }}
+                >
+                  View
+                </Link>
+                <Link 
+                  to={`/leaderboard/${tournament.id}`} 
+                  className="btn btn-primary"
+                  style={{ flex: 1, fontSize: '14px', padding: '8px' }}
+                >
+                  Leaderboard
+                </Link>
+                <button 
+                  onClick={() => handleDeleteTournament(tournament.id)}
+                  className="btn"
+                  style={{ 
+                    flex: 1, 
+                    fontSize: '14px', 
+                    padding: '8px',
+                    backgroundColor: '#dc3545', 
+                    color: 'white',
+                    border: 'none'
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
+          <h3>No tournaments found</h3>
+          <p>No tournaments match your current filters.</p>
+          <button 
+            onClick={() => setFilters({ status: 'all', category: 'all', difficulty: 'all' })}
+            className="btn btn-secondary"
+          >
+            Clear Filters
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ManageTournaments;
