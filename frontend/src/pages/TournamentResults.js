@@ -80,3 +80,85 @@ const TournamentResults = () => {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (!tournament) {
+    return (
+      <div className="container">
+        <div className="card">
+          <h2>Tournament not found</h2>
+          <button onClick={() => navigate('/admin/tournaments')} className="btn btn-primary">
+            Back to Tournaments
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      {/* Header */}
+      <div style={{ marginBottom: '30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h1>📊 Tournament Results</h1>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <Link to={`/tournament/${id}`} className="btn btn-secondary">
+              View Tournament
+            </Link>
+            <Link to="/admin/tournaments" className="btn btn-primary">
+              Back to Tournaments
+            </Link>
+          </div>
+        </div>
+        
+        {/* Tournament Info */}
+        <div className="card" style={{ marginBottom: '20px' }}>
+          <h2>{tournament.name}</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px', marginTop: '15px' }}>
+            <div>
+              <strong>Category:</strong> {tournament.category}
+            </div>
+            <div>
+              <strong>Difficulty:</strong> {tournament.difficulty?.charAt(0).toUpperCase() + tournament.difficulty?.slice(1)}
+            </div>
+            <div>
+              <strong>Status:</strong> 
+              <span style={{ 
+                color: tournament.status === 'ONGOING' ? '#28a745' : 
+                       tournament.status === 'UPCOMING' ? '#ffc107' : '#6c757d',
+                marginLeft: '5px'
+              }}>
+                {tournament.status}
+              </span>
+            </div>
+            <div>
+              <strong>Pass Score:</strong> {tournament.minPassingScore}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Statistics */}
+      {statistics && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h3>📈 Statistics</h3>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', 
+            gap: '20px', 
+            marginTop: '20px' 
+          }}>
+            <div style={{ textAlign: 'center', padding: '20px', background: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#007bff' }}>
+                {statistics.totalParticipants}
+              </div>
+              <div>Total Participants</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '20px', background: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#28a745' }}>
+                {statistics.passedCount}
+              </div>
+              <div>Passed</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '20px', background: '#f8f9fa', borderRadius: '8px' }}>
