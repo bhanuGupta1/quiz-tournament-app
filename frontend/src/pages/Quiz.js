@@ -381,3 +381,80 @@ const Quiz = () => {
             fontSize: '14px'
           }}>
             <strong>{tournament.name}</strong> | {tournament.category} | {tournament.difficulty?.charAt(0).toUpperCase() + tournament.difficulty?.slice(1)}
+          </div>
+        )}
+
+        <div style={{ marginBottom: '20px' }}>
+          <div style={{ fontSize: '14px', color: '#666', marginBottom: '10px' }}>
+            Category: {question?.category} | Difficulty: {question?.difficulty?.charAt(0).toUpperCase() + question?.difficulty?.slice(1)}
+          </div>
+          <h2 className="question-text" dangerouslySetInnerHTML={{ 
+            __html: question?.question || 'Loading question...' 
+          }} />
+        </div>
+
+        <div className="options">
+          {(() => {
+            const options = question?.answerOptions || question?.answers || [];
+            
+            if (options.length === 0) {
+              return (
+                <div style={{ padding: '20px', textAlign: 'center', color: '#666' }}>
+                  {question ? (
+                    <div>
+                      <p>No answer options available for this question.</p>
+                      {process.env.NODE_ENV === 'development' && (
+                        <details style={{ marginTop: '10px', fontSize: '12px' }}>
+                          <summary>Debug Info</summary>
+                          <pre>{JSON.stringify(question, null, 2)}</pre>
+                        </details>
+                      )}
+                    </div>
+                  ) : (
+                    'Loading options...'
+                  )}
+                </div>
+              );
+            }
+            
+            return options.map((option, index) => (
+              <div
+                key={index}
+                className={`option ${selectedAnswer === option ? 'selected' : ''}`}
+                onClick={() => handleAnswerSelect(option)}
+                dangerouslySetInnerHTML={{ __html: option }}
+              />
+            ));
+          })()}
+        </div>
+
+        <div className="quiz-controls">
+          <button 
+            onClick={() => navigate('/dashboard')} 
+            className="btn btn-secondary"
+          >
+            Quit Tournament
+          </button>
+          
+          <div className="progress-bar">
+            <div 
+              className="progress-fill" 
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+          
+          <button 
+            onClick={handleNextQuestion}
+            className="btn btn-primary"
+            disabled={submittingAnswer || (!selectedAnswer && timeLeft > 0)}
+          >
+            {submittingAnswer ? 'Submitting...' : 
+             currentQuestion + 1 === totalQuestions ? 'Finish Quiz' : 'Next Question'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Quiz;
