@@ -75,3 +75,79 @@ const Quiz = () => {
   const handleAnswerSelect = (answer) => {
     setSelectedAnswer(answer);
   };
+
+  const handleNextQuestion = async () => {
+    if (!selectedAnswer && timeLeft > 0) {
+      return; // Don't proceed without an answer unless time is up
+    }
+
+    setSubmittingAnswer(true);
+    
+    try {
+      // Submit the answer to the backend
+      const answerToSubmit = selectedAnswer || ''; // Empty string if time ran out
+      await api.post(`/api/tournaments/${id}/questions/${currentQuestion + 1}/answer`, {
+        answer: answerToSubmit
+      });
+
+      // Move to next question or complete quiz
+      if (currentQuestion + 1 < questions.length) {
+        setCurrentQuestion(currentQuestion + 1);
+        setSelectedAnswer('');
+        setTimeLeft(30);
+      } else {
+        await completeQuiz();
+      }
+    } catch (error) {
+      setError('Failed to submit answer. Please try again.');
+      console.error('Error submitting answer:', error);
+    } finally {
+      setSubmittingAnswer(false);
+    }
+  };
+
+  const completeQuiz = async () => {
+    try {
+      // Complete the quiz and get final results
+      const response = await api.post(`/api/tournaments/${id}/complete`);
+      
+      // Validate response data
+      if (!response.data) {
+        throw new Error('No response data received');
+      }
+      
+      console.log('Quiz completion response:', response.data);
+      setQuizResults(response.data);
+      setQuizCompleted(true);
+    } catch (error) {
+      console.error('Error completing quiz:', error);
+      
+      // Create a fallback result if the API fails
+      const fallbackResult = {
+        score: 0,
+        totalQuestions: questions.length,
+        percentage: 0,
+        passed: false,
+        message: 'Quiz completed but unable to retrieve detailed results. Please check with an administrator.',
+        answerHistory: []
+      };
+      
+      setQuizResults(fallbackResult);
+      setQuizCompleted(true);
+      setError('Warning: Quiz completed but there was an issue retrieving your detailed results.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="container">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <div className="loading-spinner" style={{ margin: '0 auto 20px' }}></div>
+          <h3>Loading Quiz Questions...</h3>
+          <p>Fetching questions from OpenTDB API</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
