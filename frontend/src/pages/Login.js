@@ -48,3 +48,52 @@ const Login = () => {
             padding: '12px', 
             borderRadius: '4px', 
             marginBottom: '20px' 
+          }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="username">Username or Email</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              value={formData.username}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            className="btn btn-primary" 
+            style={{ width: '100%' }}
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
+
+        <p style={{ textAlign: 'center', marginTop: '20px' }}>
+          Don't have an account? <Link to="/register">Sign up here</Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Login;
