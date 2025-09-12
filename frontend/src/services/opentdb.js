@@ -54,3 +54,58 @@ export const fetchQuestionsFromOpenTDB = async (amount = 10, category = null, di
     
     if (difficulty && DIFFICULTIES[difficulty]) {
       url += `&difficulty=${difficulty}`;
+    }
+    
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (data.response_code === 0) {
+      return data.results.map((question, index) => ({
+        id: index + 1,
+        question: decodeHtml(question.question),
+        category: decodeHtml(question.category),
+        difficulty: question.difficulty,
+        type: question.type,
+        correct_answer: decodeHtml(question.correct_answer),
+        incorrect_answers: question.incorrect_answers.map(decodeHtml),
+        answers: shuffleArray([
+          decodeHtml(question.correct_answer),
+          ...question.incorrect_answers.map(decodeHtml)
+        ])
+      }));
+    } else {
+      throw new Error(`OpenTDB API Error: ${getErrorMessage(data.response_code)}`);
+    }
+  } catch (error) {
+    console.error('OpenTDB API Error:', error);
+    throw error;
+  }
+};
+
+// Shuffle array utility
+const shuffleArray = (array) => {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
+// Get error message from response code
+const getErrorMessage = (code) => {
+  switch (code) {
+    case 1: return 'No Results - Could not return results. The API doesn\'t have enough questions for your query.';
+    case 2: return 'Invalid Parameter - Contains an invalid parameter. Arguments passed in aren\'t valid.';
+    case 3: return 'Token Not Found - Session Token does not exist.';
+    case 4: return 'Token Empty - Session Token has returned all possible questions for the specified query.';
+    default: return 'Unknown Error';
+  }
+};
+
+export default {
+  fetchQuestionsFromOpenTDB,
+  decodeHtml,
+  CATEGORIES,
+  DIFFICULTIES
+};
