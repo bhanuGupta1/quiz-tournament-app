@@ -156,4 +156,82 @@ Environment variables in `frontend/.env`:
 ## 🧪 Testing
 
 ### Backend Tests
-Online Quiz Tournament System - Spring Boot API + React Frontend
+```bash
+cd backend
+mvn test                    # Unit tests
+mvn verify                  # Integration tests
+mvn jacoco:report          # Coverage report
+```
+
+### Frontend Tests
+```bash
+cd frontend
+npm test                   # Jest tests
+npm run build             # Production build test
+```
+
+## 🔍 Troubleshooting
+
+### Common Issues:
+
+1. **Backend won't start**
+   - Check Java version (17+ required)
+   - Verify port 8080 is available
+   - Check database configuration
+
+2. **Frontend can't connect to backend**
+   - Verify backend is running on port 8080
+   - Check CORS configuration
+   - Verify API URL in frontend/.env
+
+3. **Quiz questions not loading**
+   - Check OpenTDB API connectivity
+   - Verify tournament has valid category/difficulty
+   - Check backend logs for API errors
+
+4. **Authentication issues**
+   - Clear browser localStorage
+   - Check JWT token expiration
+   - Verify user roles and permissions
+
+## 📈 Performance Features
+
+- **Question Caching** - OpenTDB responses cached per tournament
+- **Lazy Loading** - Components loaded on demand
+- **Optimized Queries** - Efficient database operations
+- **Connection Pooling** - HikariCP for database connections
+- **Responsive Design** - Mobile-optimized interface
+
+## 🔒 Security Features
+
+- **JWT Authentication** - Secure token-based auth
+- **Role-Based Access Control** - Admin/Player separation
+- **Input Validation** - Server-side validation for all inputs
+- **CORS Protection** - Configured for frontend domain
+- **Password Encryption** - BCrypt hashing
+- **SQL Injection Prevention** - JPA/Hibernate protection
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- **OpenTDB** - Open Trivia Database for quiz questions
+- **Spring Boot** - Excellent framework for rapid development
+- **React** - Powerful UI library
+- **JWT.io** - JWT implementation and debugging tools
+
+---
+
+**Phase 8 Status**: ✅ **COMPLETE** - Full-stack application with OpenTDB integration, comprehensive UI/UX, and production-ready features.
+
+**Next Steps**: Deploy to production environment, add advanced analytics, implement real-time multiplayer features.
