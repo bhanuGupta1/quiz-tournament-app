@@ -72,3 +72,78 @@ const Dashboard = () => {
   return (
     <div className="container">
       <div style={{ marginBottom: '30px' }}>
+        <h1>Welcome back, {user?.username}!</h1>
+        {user?.role === 'ADMIN' ? (
+          <p>Manage tournaments and view system overview</p>
+        ) : (
+          <p>Choose a tournament to participate in</p>
+        )}
+      </div>
+
+      {/* Admin Quick Actions */}
+      {user?.role === 'ADMIN' && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h3>Quick Actions</h3>
+          <div style={{ display: 'flex', gap: '15px', marginTop: '15px', flexWrap: 'wrap' }}>
+            <Link to="/admin" className="btn btn-primary">
+              Admin Dashboard
+            </Link>
+            <Link to="/admin/create-tournament" className="btn btn-secondary">
+              Create Tournament
+            </Link>
+            <Link to="/admin/tournaments" className="btn btn-secondary">
+              Manage All Tournaments
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div style={{ 
+          background: '#f8d7da', 
+          color: '#721c24', 
+          padding: '12px', 
+          borderRadius: '4px', 
+          marginBottom: '20px' 
+        }}>
+          {error}
+          <button 
+            onClick={() => {
+              setError('');
+              setLoading(true);
+              fetchQuizzes();
+            }}
+            style={{ 
+              marginLeft: '10px', 
+              padding: '4px 8px', 
+              background: '#721c24', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '3px',
+              cursor: 'pointer'
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div className="quiz-grid">
+        {quizzes.length > 0 ? (
+          quizzes.map((tournament) => (
+            <div key={tournament.id} className="quiz-card">
+              <h3>{tournament.name || tournament.title}</h3>
+              <p>{tournament.description || `${tournament.category} tournament`}</p>
+              <div className="quiz-meta">
+                <span>{tournament.questionCount || 'Multiple'} questions</span>
+                <span>{tournament.difficulty ? tournament.difficulty.charAt(0).toUpperCase() + tournament.difficulty.slice(1) : 'Unknown'}</span>
+              </div>
+              <div className="quiz-meta">
+                <span>Category: {tournament.category}</span>
+                <span>Status: {tournament.status ? tournament.status.charAt(0).toUpperCase() + tournament.status.slice(1) : 'Unknown'}</span>
+              </div>
+              <div className="quiz-meta">
+                <span>Start: {tournament.startDate ? new Date(tournament.startDate).toLocaleDateString() : 'TBD'}</span>
+                <span>End: {tournament.endDate ? new Date(tournament.endDate).toLocaleDateString() : 'TBD'}</span>
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
