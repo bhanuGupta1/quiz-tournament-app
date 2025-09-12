@@ -45,3 +45,50 @@ public class RateLimitFilterConfig {
             scheduler = Executors.newScheduledThreadPool(1);
             // Reset counters every minute
             scheduler.scheduleAtFixedRate(() -> {
+                requestCounts.clear();
+            }, 1, 1, TimeUnit.MINUTES);
+        }
+
+        @Override
+        public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+                throws IOException, ServletException {
+            
+            HttpServletRequest httpRequest = (HttpServletRequest) request;
+            HttpServletResponse httpResponse = (HttpServletResponse) response;
+            
+            String clientIP = getClientIP(httpRequest);
+            AtomicInteger count = requestCounts.computeIfAbsent(clientIP, k -> new AtomicInteger(0));
+            
+            if (count.incrementAndGet() > MAX_REQUESTS_PER_MINUTE) {
+                httpResponse.setStatus(429);
+                httpResponse.setHeader("Retry-After", "60");
+                httpResponse.setContentType("application/json");
+                httpResponse.getWriter().write("{\"error\":\"Too many requests. Please try again later.\"}");
+                return;
+            }
+            
+            chain.doFilter(request, response);
+        }
+
+        @Override
+        public void destroy() {
+            if (scheduler != null) {
+                scheduler.shutdown();
+            }
+        }
+        
+        private String getClientIP(HttpServletRequest request) {
+            String xForwardedFor = request.getHeader("X-Forwarded-For");
+            if (xForwardedFor != null && !xForwardedFor.isEmpty()) {
+                return xForwardedFor.split(",")[0].trim();
+            }
+            
+            String xRealIP = request.getHeader("X-Real-IP");
+            if (xRealIP != null && !xRealIP.isEmpty()) {
+                return xRealIP;
+            }
+            
+            return request.getRemoteAddr();
+        }
+    }
+}
