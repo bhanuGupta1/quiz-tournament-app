@@ -127,3 +127,67 @@ const AdminDashboard = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* My Tournaments */}
+      <div className="card">
+        <h3>My Tournaments ({myTournaments.length})</h3>
+        {myTournaments.length > 0 ? (
+          <div className="quiz-grid" style={{ marginTop: '20px' }}>
+            {myTournaments.map((tournament) => (
+              <div key={tournament.id} className="quiz-card">
+                <h4>{tournament.name}</h4>
+                <p>{tournament.category} • {tournament.difficulty}</p>
+                <div className="quiz-meta">
+                  <span>Start: {new Date(tournament.startDate).toLocaleDateString()}</span>
+                  <span>End: {new Date(tournament.endDate).toLocaleDateString()}</span>
+                </div>
+                <div className="quiz-meta">
+                  <span>Status: {tournament.status}</span>
+                  <span>Min Score: {tournament.minPassingScore}%</span>
+                </div>
+                <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
+                  <Link 
+                    to={`/tournament/${tournament.id}`} 
+                    className="btn btn-secondary"
+                    style={{ flex: 1 }}
+                  >
+                    View
+                  </Link>
+                  <Link 
+                    to={`/leaderboard/${tournament.id}`} 
+                    className="btn btn-primary"
+                    style={{ flex: 1 }}
+                  >
+                    Leaderboard
+                  </Link>
+                  <button 
+                    onClick={() => handleDeleteTournament(tournament.id)}
+                    className="btn"
+                    style={{ 
+                      flex: 1, 
+                      backgroundColor: '#dc3545', 
+                      color: 'white',
+                      border: 'none'
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+            <p>You haven't created any tournaments yet.</p>
+            <Link to="/admin/create-tournament" className="btn btn-primary">
+              Create Your First Tournament
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
