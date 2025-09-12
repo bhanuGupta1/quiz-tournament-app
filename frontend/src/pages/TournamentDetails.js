@@ -201,3 +201,71 @@ const TournamentDetails = () => {
                   <strong>Completed</strong>
                   <div>{new Date(userResult.completedAt).toLocaleDateString()}</div>
                 </div>
+              </div>
+              {userResult.performanceMessage && (
+                <div style={{ marginTop: '15px', padding: '10px', background: '#f8f9fa', borderRadius: '4px' }}>
+                  {userResult.performanceMessage}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Statistics */}
+      {statistics && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h3>Tournament Statistics</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px' }}>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Total Participants</strong>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#007bff' }}>
+                {statistics.totalParticipants || 0}
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Average Score</strong>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#28a745' }}>
+                {statistics.averageScore ? `${statistics.averageScore.toFixed(1)}%` : 'N/A'}
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Pass Rate</strong>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ffc107' }}>
+                {statistics.passRate ? `${statistics.passRate.toFixed(1)}%` : 'N/A'}
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Highest Score</strong>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#dc3545' }}>
+                {statistics.highestScore ? `${statistics.highestScore}%` : 'N/A'}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div className="card">
+        <h3>Actions</h3>
+        <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
+          <Link to={`/leaderboard/${id}`} className="btn btn-primary">
+            View Leaderboard
+          </Link>
+          
+          {user.role === 'ADMIN' && (
+            <Link to="/admin/tournaments" className="btn btn-secondary">
+              Manage Tournaments
+            </Link>
+          )}
+          
+          <button onClick={() => navigate('/dashboard')} className="btn btn-secondary">
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TournamentDetails;
