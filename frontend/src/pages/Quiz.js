@@ -228,3 +228,80 @@ const Quiz = () => {
           <h2>🎯 Quiz Completed!</h2>
           <div className="score">{percentage}%</div>
           <p>
+            You scored <strong>{score}/{totalQuestions}</strong> correct answers
+          </p>
+          
+          {/* Score breakdown */}
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', 
+            gap: '15px', 
+            margin: '20px 0' 
+          }}>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Score</strong>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#007bff' }}>
+                {score}/{totalQuestions}
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Percentage</strong>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#28a745' }}>
+                {percentage}%
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Status</strong>
+              <div style={{ 
+                fontSize: '1.2rem', 
+                fontWeight: 'bold', 
+                color: passed ? '#28a745' : '#dc3545' 
+              }}>
+                {passed ? 'PASSED' : 'FAILED'}
+              </div>
+            </div>
+          </div>
+          
+          <div style={{ 
+            padding: '20px', 
+            background: passed ? '#d4edda' : '#f8d7da',
+            color: passed ? '#155724' : '#721c24',
+            borderRadius: '8px',
+            margin: '20px 0'
+          }}>
+            <strong>{passed ? '🎉 Congratulations!' : '📚 Keep Learning!'}</strong>
+            <br />
+            {quizResults.message || (passed ? 'You passed the quiz!' : 'Better luck next time!')}
+          </div>
+          
+          {/* Answer Review */}
+          {quizResults.answerHistory && quizResults.answerHistory.length > 0 && (
+            <div style={{ textAlign: 'left', marginTop: '30px' }}>
+              <h3>📝 Review Your Answers:</h3>
+              <div style={{ maxHeight: '300px', overflowY: 'auto', marginTop: '15px' }}>
+                {quizResults.answerHistory.map((answer, index) => (
+                  <div key={index} style={{ 
+                    padding: '15px', 
+                    margin: '8px 0', 
+                    background: answer.correct ? '#d4edda' : '#f8d7da',
+                    borderRadius: '6px',
+                    border: `2px solid ${answer.correct ? '#c3e6cb' : '#f5c6cb'}`
+                  }}>
+                    <div style={{ marginBottom: '8px' }}>
+                      <strong>Q{index + 1}:</strong> 
+                      <span dangerouslySetInnerHTML={{ 
+                        __html: questions[index]?.question || 'Question not available' 
+                      }} />
+                    </div>
+                    <div style={{ fontSize: '14px' }}>
+                      <span style={{ 
+                        color: answer.correct ? '#155724' : '#721c24',
+                        fontWeight: 'bold'
+                      }}>
+                        {answer.correct ? '✅' : '❌'} Your answer: 
+                      </span>
+                      <span dangerouslySetInnerHTML={{ 
+                        __html: answer.userAnswer || '<em>No answer provided</em>' 
+                      }} />
+                      {!answer.correct && answer.correctAnswer && (
+                        <div style={{ marginTop: '5px' }}>
