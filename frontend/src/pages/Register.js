@@ -142,3 +142,75 @@ const Register = () => {
           </div>
 
           <div className="form-group">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="phoneNumber">Phone Number (Optional)</label>
+            <input
+              type="tel"
+              id="phoneNumber"
+              name="phoneNumber"
+              value={formData.phoneNumber}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="city">City (Optional)</label>
+            <input
+              type="text"
+              id="city"
+              name="city"
+              value={formData.city}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="preferredCategory">Preferred Category (Optional)</label>
+            <select
+              id="preferredCategory"
+              name="preferredCategory"
+              value={formData.preferredCategory}
+              onChange={handleChange}
+            >
+              <option value="">Select a category</option>
+              <option value="Science">Science</option>
+              <option value="History">History</option>
+              <option value="Sports">Sports</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Geography">Geography</option>
+              <option value="Literature">Literature</option>
+              <option value="Technology">Technology</option>
+              <option value="General Knowledge">General Knowledge</option>
+            </select>
+          </div>
+
+          <button 
+            type="submit" 
+            className="btn btn-primary" 
+            style={{ width: '100%' }}
+            disabled={loading}
+          >
+            {loading ? 'Creating Account...' : 'Sign Up'}
+          </button>
+        </form>
+
+        <p style={{ textAlign: 'center', marginTop: '20px' }}>
+          Already have an account? <Link to="/login">Login here</Link>
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Register;
