@@ -258,3 +258,90 @@ main {
 
 .leaderboard-table tr:hover {
   background-color: #f8f9fa;
+}
+
+.rank-icon {
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+/* Profile Styles */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.profile-field {
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 6px;
+}
+
+.profile-field strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+/* Tournament Details Styles */
+.tournament-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.tournament-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+
+/* Form Enhancements */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-help {
+  font-size: 14px;
+  color: #666;
+  margin-top: 5px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .tournament-header {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .admin-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .quiz-controls {
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .progress-bar {
+    margin: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .nav {
+    flex-direction: column;
