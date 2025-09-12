@@ -67,3 +67,72 @@ const Profile = () => {
         <h1>👤 My Profile</h1>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginTop: '20px' }}>
           <div>
+            <strong>Username:</strong>
+            <div>{user.username}</div>
+          </div>
+          <div>
+            <strong>Name:</strong>
+            <div>{user.firstName} {user.lastName}</div>
+          </div>
+          <div>
+            <strong>Email:</strong>
+            <div>{user.email}</div>
+          </div>
+          <div>
+            <strong>Role:</strong>
+            <div style={{ 
+              padding: '4px 8px', 
+              borderRadius: '4px', 
+              backgroundColor: user.role === 'ADMIN' ? '#dc3545' : '#007bff',
+              color: 'white',
+              display: 'inline-block',
+              fontSize: '14px',
+              fontWeight: 'bold'
+            }}>
+              {user.role}
+            </div>
+          </div>
+          {user.city && (
+            <div>
+              <strong>City:</strong>
+              <div>{user.city}</div>
+            </div>
+          )}
+          {user.phoneNumber && (
+            <div>
+              <strong>Phone:</strong>
+              <div>{user.phoneNumber}</div>
+            </div>
+          )}
+          {user.preferredCategory && (
+            <div>
+              <strong>Preferred Category:</strong>
+              <div>{user.preferredCategory}</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div style={{ 
+          background: '#f8d7da', 
+          color: '#721c24', 
+          padding: '12px', 
+          borderRadius: '4px', 
+          marginBottom: '20px' 
+        }}>
+          {error}
+        </div>
+      )}
+
+      {/* Player Statistics */}
+      {user.role === 'PLAYER' && quizHistory.length > 0 && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h3>📊 My Statistics</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '20px', marginTop: '20px' }}>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Tournaments Completed</strong>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#007bff' }}>
+                {quizHistory.length}
+              </div>
+            </div>
