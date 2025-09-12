@@ -77,3 +77,83 @@ const Leaderboard = () => {
     );
   }
 
+  return (
+    <div className="container">
+      {/* Tournament Header */}
+      <div className="card" style={{ marginBottom: '30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1 style={{ margin: 0, marginBottom: '10px' }}>🏆 {tournament.name} Leaderboard</h1>
+            <div style={{ display: 'flex', gap: '15px', alignItems: 'center', color: '#666' }}>
+              <span>{tournament.category}</span>
+              <span>•</span>
+              <span>{tournament.difficulty}</span>
+              <span>•</span>
+              <span>Min Score: {tournament.minPassingScore}%</span>
+            </div>
+          </div>
+          <Link to={`/tournament/${id}`} className="btn btn-secondary">
+            Tournament Details
+          </Link>
+        </div>
+      </div>
+
+      {/* Leaderboard Controls */}
+      <div className="card" style={{ marginBottom: '30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3>Rankings ({leaderboard.length} participants)</h3>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <label htmlFor="limit">Show top:</label>
+            <select 
+              id="limit"
+              value={limit} 
+              onChange={(e) => setLimit(parseInt(e.target.value))}
+              style={{ padding: '5px' }}
+            >
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={0}>All</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Leaderboard */}
+      {leaderboard.length > 0 ? (
+        <div className="card">
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '2px solid #dee2e6' }}>
+                  <th style={{ padding: '15px', textAlign: 'left' }}>Rank</th>
+                  <th style={{ padding: '15px', textAlign: 'left' }}>Player</th>
+                  <th style={{ padding: '15px', textAlign: 'center' }}>Score</th>
+                  <th style={{ padding: '15px', textAlign: 'center' }}>Status</th>
+                  <th style={{ padding: '15px', textAlign: 'center' }}>Grade</th>
+                  <th style={{ padding: '15px', textAlign: 'center' }}>Completed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leaderboard.map((result, index) => (
+                  <tr 
+                    key={result.id || index}
+                    style={{ 
+                      borderBottom: '1px solid #dee2e6',
+                      backgroundColor: result.user?.username === user.username ? '#f8f9ff' : 'transparent'
+                    }}
+                  >
+                    <td style={{ padding: '15px' }}>
+                      <div style={{ 
+                        fontSize: index < 3 ? '1.5rem' : '1rem',
+                        fontWeight: 'bold'
+                      }}>
+                        {getRankIcon(index + 1)}
+                      </div>
+                    </td>
+                    <td style={{ padding: '15px' }}>
+                      <div>
+                        <div style={{ fontWeight: 'bold' }}>
+                          {result.user?.username || 'Anonymous'}
+                          {result.user?.username === user.username && (
+                            <span style={{ 
