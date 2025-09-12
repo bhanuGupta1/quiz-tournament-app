@@ -245,3 +245,85 @@ const TournamentResults = () => {
                       </div>
                     </td>
                     <td style={{ padding: '12px', textAlign: 'center', fontWeight: 'bold' }}>
+                      {result.score}/{result.totalQuestions}
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
+                      <span style={{ 
+                        fontWeight: 'bold',
+                        color: result.percentage >= tournament.minPassingScore ? '#28a745' : '#dc3545'
+                      }}>
+                        {result.percentage?.toFixed(1)}%
+                      </span>
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
+                      <span style={{ 
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        backgroundColor: result.passed ? '#d4edda' : '#f8d7da',
+                        color: result.passed ? '#155724' : '#721c24'
+                      }}>
+                        {result.passed ? 'PASSED' : 'FAILED'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
+                      {formatDuration(result.timeTakenSeconds)}
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'center', fontSize: '12px' }}>
+                      {formatDate(result.completedAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Export Options */}
+      {results.length > 0 && (
+        <div style={{ marginTop: '20px', textAlign: 'center' }}>
+          <button 
+            onClick={() => {
+              const csvContent = [
+                ['Rank', 'Player Name', 'Email', 'Score', 'Total Questions', 'Percentage', 'Status', 'Time Taken (seconds)', 'Completed At'],
+                ...results.map((result, index) => [
+                  index + 1,
+                  `${result.user?.firstName} ${result.user?.lastName}`,
+                  result.user?.email,
+                  result.score,
+                  result.totalQuestions,
+                  result.percentage?.toFixed(1),
+                  result.passed ? 'PASSED' : 'FAILED',
+                  result.timeTakenSeconds || 0,
+                  result.completedAt
+                ])
+              ].map(row => row.join(',')).join('\n');
+              
+              const blob = new Blob([csvContent], { type: 'text/csv' });
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${tournament.name}_results.csv`;
+              a.click();
+              window.URL.revokeObjectURL(url);
+            }}
+            className="btn btn-secondary"
+            style={{ marginRight: '10px' }}
+          >
+            📥 Export CSV
+          </button>
+          <button 
+            onClick={() => window.print()}
+            className="btn btn-secondary"
+          >
+            🖨️ Print Results
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default TournamentResults;
