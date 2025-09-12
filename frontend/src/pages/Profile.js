@@ -204,3 +204,72 @@ const Profile = () => {
                         <span style={{
                           padding: '4px 8px',
                           borderRadius: '4px',
+                          fontWeight: 'bold',
+                          color: 'white',
+                          backgroundColor: getGradeColor(quiz.grade)
+                        }}>
+                          {quiz.grade}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px', textAlign: 'center' }}>
+                        <span style={{
+                          padding: '4px 8px',
+                          borderRadius: '4px',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          color: 'white',
+                          backgroundColor: quiz.passed ? '#28a745' : '#dc3545'
+                        }}>
+                          {quiz.passed ? 'PASSED' : 'FAILED'}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px', textAlign: 'center', fontSize: '14px', color: '#666' }}>
+                        {new Date(quiz.completedAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+              <h4>No tournament history yet</h4>
+              <p>Start participating in tournaments to see your history here!</p>
+              <button onClick={() => navigate('/dashboard')} className="btn btn-primary">
+                Browse Tournaments
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Admin Info */}
+      {user.role === 'ADMIN' && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h3>🛠️ Admin Tools</h3>
+          <p>As an administrator, you have access to:</p>
+          <ul style={{ marginLeft: '20px', lineHeight: '1.8' }}>
+            <li>Create and manage tournaments</li>
+            <li>View all tournament statistics</li>
+            <li>Monitor participant performance</li>
+            <li>Access system analytics</li>
+          </ul>
+          <div style={{ marginTop: '20px' }}>
+            <button onClick={() => navigate('/admin')} className="btn btn-primary">
+              Go to Admin Dashboard
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Back Button */}
+      <div style={{ textAlign: 'center' }}>
+        <button onClick={() => navigate('/dashboard')} className="btn btn-secondary">
+          Back to Dashboard
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default Profile;
