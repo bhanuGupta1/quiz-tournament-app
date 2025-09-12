@@ -147,3 +147,77 @@ const Dashboard = () => {
                 <span>End: {tournament.endDate ? new Date(tournament.endDate).toLocaleDateString() : 'TBD'}</span>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
+                <Link 
+                  to={`/tournament/${tournament.id}`} 
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
+                >
+                  View Details
+                </Link>
+                {user?.role === 'PLAYER' && tournament.status === 'ONGOING' && (
+                  <Link 
+                    to={`/tournament/${tournament.id}/quiz`} 
+                    className="btn btn-primary"
+                    style={{ flex: 1 }}
+                  >
+                    Start Tournament
+                  </Link>
+                )}
+                {user?.role === 'ADMIN' && (
+                  <Link 
+                    to={`/leaderboard/${tournament.id}`} 
+                    className="btn btn-primary"
+                    style={{ flex: 1 }}
+                  >
+                    Leaderboard
+                  </Link>
+                )}
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="card" style={{ gridColumn: '1 / -1', textAlign: 'center' }}>
+            <h3>No tournaments available</h3>
+            <p>
+              {user?.role === 'ADMIN' 
+                ? 'Create your first tournament to get started!' 
+                : 'Check back later for new tournaments!'
+              }
+            </p>
+            {user?.role === 'ADMIN' && (
+              <Link to="/admin/create-tournament" className="btn btn-primary" style={{ marginTop: '15px' }}>
+                Create First Tournament
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={{ marginTop: '40px', textAlign: 'center' }}>
+        <h3>Your Stats</h3>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '30px', marginTop: '20px' }}>
+          <div className="card" style={{ minWidth: '150px' }}>
+            <h4>Tournaments Taken</h4>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#007bff' }}>
+              {user?.tournamentsParticipated || 0}
+            </div>
+          </div>
+          <div className="card" style={{ minWidth: '150px' }}>
+            <h4>Average Score</h4>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#28a745' }}>
+              {user?.averageScore || 0}%
+            </div>
+          </div>
+          <div className="card" style={{ minWidth: '150px' }}>
+            <h4>City</h4>
+            <div style={{ fontSize: '1.2rem', fontWeight: 'bold', color: '#ffc107' }}>
+              {user?.city || 'Not set'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;
