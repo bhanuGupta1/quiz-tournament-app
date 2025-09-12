@@ -77,4 +77,83 @@ A comprehensive full-stack quiz tournament platform built with Spring Boot backe
 git clone https://github.com/bhanuGupta1/quiz-tournament-app.git
 cd quiz-tournament-app
 ```
+
+### 2. Start Backend
+```bash
+cd backend
+mvn spring-boot:run
+```
+Backend will start on: http://localhost:8080
+
+### 3. Start Frontend
+```bash
+cd frontend
+npm install
+npm start
+```
+Frontend will start on: http://localhost:3000
+
+### 4. Quick Development Start
+```bash
+# Use the convenience script (Windows)
+start-dev.bat
+```
+
+## 🔑 Default Credentials
+
+### Admin Access
+- **Username**: `admin`
+- **Password**: `op@1234`
+- **Capabilities**: Full tournament management, system statistics
+
+### Player Registration
+- Register new players at: http://localhost:3000/register
+- **Required Fields**: Username, First Name, Last Name, Email, Password
+- **Optional Fields**: Phone, City, Preferred Category
+
+## 📊 API Documentation & Monitoring
+
+- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **H2 Database Console**: http://localhost:8080/h2-console
+  - JDBC URL: `jdbc:h2:mem:quiz_tournament`
+  - Username: `sa`
+  - Password: (empty)
+- **Health Check**: http://localhost:8080/api/health
+- **OpenTDB Status**: http://localhost:8080/api/tournaments/questions/health
+
+## 🎮 User Journey
+
+### For Players:
+1. **Register** → Create account with personal details
+2. **Login** → Access player dashboard
+3. **Browse Tournaments** → View available tournaments by category/difficulty
+4. **Start Quiz** → Interactive gameplay with OpenTDB questions
+5. **View Results** → Detailed score breakdown and answer review
+6. **Check Leaderboard** → Compare performance with others
+7. **Track Progress** → Personal statistics and history
+
+### For Admins:
+1. **Login** → Access admin dashboard
+2. **Create Tournaments** → Set up new tournaments with categories/difficulty
+3. **Manage Tournaments** → View, edit, delete existing tournaments
+4. **Monitor System** → View statistics and API health
+5. **View Leaderboards** → Monitor player performance across tournaments
+
+## 🔧 Configuration
+
+### Backend Configuration
+Key settings in `backend/src/main/resources/application.properties`:
+- Database: H2 in-memory (development) / PostgreSQL (production)
+- JWT secret and expiration
+- CORS settings for frontend integration
+- Email configuration for notifications
+- OpenTDB API integration settings
+
+### Frontend Configuration
+Environment variables in `frontend/.env`:
+- `REACT_APP_API_URL=http://localhost:8080`
+
+## 🧪 Testing
+
+### Backend Tests
 Online Quiz Tournament System - Spring Boot API + React Frontend
