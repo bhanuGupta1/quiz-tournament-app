@@ -136,3 +136,71 @@ const Profile = () => {
                 {quizHistory.length}
               </div>
             </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Average Score</strong>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#28a745' }}>
+                {quizHistory.length > 0 
+                  ? `${(quizHistory.reduce((sum, quiz) => sum + quiz.percentage, 0) / quizHistory.length).toFixed(1)}%`
+                  : '0%'
+                }
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Tournaments Passed</strong>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#28a745' }}>
+                {quizHistory.filter(quiz => quiz.passed).length}
+              </div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '15px', background: '#f8f9fa', borderRadius: '6px' }}>
+              <strong>Pass Rate</strong>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#ffc107' }}>
+                {quizHistory.length > 0 
+                  ? `${((quizHistory.filter(quiz => quiz.passed).length / quizHistory.length) * 100).toFixed(1)}%`
+                  : '0%'
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quiz History for Players */}
+      {user.role === 'PLAYER' && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h3>🏆 Tournament History</h3>
+          {quizHistory.length > 0 ? (
+            <div style={{ overflowX: 'auto', marginTop: '20px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ borderBottom: '2px solid #dee2e6' }}>
+                    <th style={{ padding: '12px', textAlign: 'left' }}>Tournament</th>
+                    <th style={{ padding: '12px', textAlign: 'center' }}>Score</th>
+                    <th style={{ padding: '12px', textAlign: 'center' }}>Grade</th>
+                    <th style={{ padding: '12px', textAlign: 'center' }}>Status</th>
+                    <th style={{ padding: '12px', textAlign: 'center' }}>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {quizHistory.map((quiz, index) => (
+                    <tr key={index} style={{ borderBottom: '1px solid #dee2e6' }}>
+                      <td style={{ padding: '12px' }}>
+                        <div style={{ fontWeight: 'bold' }}>
+                          {quiz.tournament?.name || `Tournament ${quiz.tournamentId}`}
+                        </div>
+                        <div style={{ fontSize: '14px', color: '#666' }}>
+                          {quiz.tournament?.category} • {quiz.tournament?.difficulty}
+                        </div>
+                      </td>
+                      <td style={{ padding: '12px', textAlign: 'center' }}>
+                        <span style={{ 
+                          fontSize: '1.1rem', 
+                          fontWeight: 'bold',
+                          color: quiz.passed ? '#28a745' : '#dc3545'
+                        }}>
+                          {quiz.percentage}%
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px', textAlign: 'center' }}>
+                        <span style={{
+                          padding: '4px 8px',
+                          borderRadius: '4px',
