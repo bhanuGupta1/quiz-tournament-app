@@ -305,3 +305,79 @@ const Quiz = () => {
                       }} />
                       {!answer.correct && answer.correctAnswer && (
                         <div style={{ marginTop: '5px' }}>
+                          <span style={{ color: '#155724', fontWeight: 'bold' }}>
+                            ✓ Correct answer: 
+                          </span>
+                          <span dangerouslySetInnerHTML={{ __html: answer.correctAnswer }} />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', marginTop: '30px' }}>
+            <button onClick={() => navigate('/dashboard')} className="btn btn-primary">
+              Back to Dashboard
+            </button>
+            <button onClick={() => navigate(`/tournament/${id}`)} className="btn btn-secondary">
+              Tournament Details
+            </button>
+            <button onClick={() => navigate(`/leaderboard/${id}`)} className="btn btn-secondary">
+              View Leaderboard
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const question = questions[currentQuestion];
+  const totalQuestions = questions.length;
+  const progress = totalQuestions > 0 ? ((currentQuestion + 1) / totalQuestions) * 100 : 0;
+
+  // Add some debugging info in development
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Quiz Debug - Current question:', question);
+    console.log('Quiz Debug - Total questions:', questions.length);
+    console.log('Quiz Debug - Current index:', currentQuestion);
+  }
+
+  // Show loading if no questions yet
+  if (questions.length === 0 && !error) {
+    return (
+      <div className="container">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          <div className="loading-spinner" style={{ margin: '0 auto 20px' }}></div>
+          <h3>Loading Quiz Questions...</h3>
+          <p>Fetching questions from OpenTDB API</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      <div className="question-card">
+        <div className="question-header">
+          <div className="question-number">
+            Question {currentQuestion + 1} of {totalQuestions}
+          </div>
+          <div className="timer" style={{ 
+            color: timeLeft <= 10 ? '#dc3545' : timeLeft <= 20 ? '#ffc107' : '#28a745' 
+          }}>
+            {timeLeft}s
+          </div>
+        </div>
+
+        {tournament && (
+          <div style={{ 
+            background: '#f8f9fa', 
+            padding: '10px', 
+            borderRadius: '4px', 
+            marginBottom: '20px',
+            fontSize: '14px'
+          }}>
+            <strong>{tournament.name}</strong> | {tournament.category} | {tournament.difficulty?.charAt(0).toUpperCase() + tournament.difficulty?.slice(1)}
