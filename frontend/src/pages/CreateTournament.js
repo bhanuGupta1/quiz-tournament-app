@@ -153,3 +153,81 @@ const CreateTournament = () => {
             </select>
           </div>
 
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+            <div className="form-group">
+              <label htmlFor="startDate">Start Date *</label>
+              <input
+                type="date"
+                id="startDate"
+                name="startDate"
+                value={formData.startDate}
+                onChange={handleChange}
+                required
+              />
+              <small style={{ color: '#666', fontSize: '14px' }}>
+                Can be past, present, or future date
+              </small>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="endDate">End Date *</label>
+              <input
+                type="date"
+                id="endDate"
+                name="endDate"
+                value={formData.endDate}
+                onChange={handleChange}
+                required
+                min={formData.startDate}
+              />
+              <small style={{ color: '#666', fontSize: '14px' }}>
+                Must be after start date
+              </small>
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="minPassingScore">Minimum Passing Score (%) *</label>
+            <input
+              type="number"
+              id="minPassingScore"
+              name="minPassingScore"
+              value={formData.minPassingScore}
+              onChange={handleChange}
+              required
+              min="0"
+              max="100"
+              placeholder="70"
+            />
+            <small style={{ color: '#666', fontSize: '14px' }}>
+              Participants need this score to pass the tournament
+            </small>
+          </div>
+
+
+
+          <div style={{ display: 'flex', gap: '15px', marginTop: '30px' }}>
+            <button 
+              type="button" 
+              onClick={() => navigate('/admin')}
+              className="btn btn-secondary"
+              style={{ flex: 1 }}
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit" 
+              className="btn btn-primary"
+              style={{ flex: 1 }}
+              disabled={loading}
+            >
+              {loading ? 'Creating...' : 'Create Tournament'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default CreateTournament;
