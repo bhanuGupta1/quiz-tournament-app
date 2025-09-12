@@ -157,3 +157,82 @@ const Leaderboard = () => {
                           {result.user?.username || 'Anonymous'}
                           {result.user?.username === user.username && (
                             <span style={{ 
+                              marginLeft: '8px', 
+                              padding: '2px 6px', 
+                              background: '#007bff', 
+                              color: 'white', 
+                              borderRadius: '3px', 
+                              fontSize: '12px' 
+                            }}>
+                              You
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: '14px', color: '#666' }}>
+                          {result.user?.city && `${result.user.city}`}
+                        </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: '15px', textAlign: 'center' }}>
+                      <div style={{ 
+                        fontSize: '1.2rem', 
+                        fontWeight: 'bold',
+                        color: getScoreColor(result.percentage, result.passed)
+                      }}>
+                        {result.percentage}%
+                      </div>
+                    </td>
+                    <td style={{ padding: '15px', textAlign: 'center' }}>
+                      <span style={{
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        color: 'white',
+                        backgroundColor: result.passed ? '#28a745' : '#dc3545'
+                      }}>
+                        {result.passed ? 'PASSED' : 'FAILED'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '15px', textAlign: 'center', fontWeight: 'bold' }}>
+                      {result.grade}
+                    </td>
+                    <td style={{ padding: '15px', textAlign: 'center', fontSize: '14px', color: '#666' }}>
+                      {new Date(result.completedAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {leaderboard.length === 0 && (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+              <h3>No participants yet</h3>
+              <p>Be the first to participate in this tournament!</p>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
+          <h3>No Results Available</h3>
+          <p>No one has completed this tournament yet.</p>
+          {user.role === 'PLAYER' && tournament.status === 'ONGOING' && (
+            <Link to={`/tournament/${id}/quiz`} className="btn btn-primary">
+              Be the First to Participate!
+            </Link>
+          )}
+        </div>
+      )}
+
+      {/* Back Button */}
+      <div style={{ textAlign: 'center', marginTop: '30px' }}>
+        <button onClick={() => navigate('/dashboard')} className="btn btn-secondary">
+          Back to Dashboard
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default Leaderboard;
