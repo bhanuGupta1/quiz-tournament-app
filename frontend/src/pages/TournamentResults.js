@@ -162,3 +162,86 @@ const TournamentResults = () => {
               <div>Passed</div>
             </div>
             <div style={{ textAlign: 'center', padding: '20px', background: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#dc3545' }}>
+                {statistics.failedCount}
+              </div>
+              <div>Failed</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '20px', background: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#ffc107' }}>
+                {statistics.passRate?.toFixed(1)}%
+              </div>
+              <div>Pass Rate</div>
+            </div>
+            <div style={{ textAlign: 'center', padding: '20px', background: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#17a2b8' }}>
+                {statistics.averageScore?.toFixed(1)}%
+              </div>
+              <div>Average Score</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Results Table */}
+      <div className="card">
+        <h3>🏆 Individual Results</h3>
+        
+        {results.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+            <h4>No Results Yet</h4>
+            <p>No players have completed this tournament yet.</p>
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto', marginTop: '20px' }}>
+            <table style={{ 
+              width: '100%', 
+              borderCollapse: 'collapse',
+              fontSize: '14px'
+            }}>
+              <thead>
+                <tr style={{ backgroundColor: '#f8f9fa' }}>
+                  <th style={{ padding: '12px', textAlign: 'left', borderBottom: '2px solid #dee2e6' }}>
+                    Rank
+                  </th>
+                  <th style={{ padding: '12px', textAlign: 'left', borderBottom: '2px solid #dee2e6' }}>
+                    Player
+                  </th>
+                  <th style={{ padding: '12px', textAlign: 'center', borderBottom: '2px solid #dee2e6' }}>
+                    Score
+                  </th>
+                  <th style={{ padding: '12px', textAlign: 'center', borderBottom: '2px solid #dee2e6' }}>
+                    Percentage
+                  </th>
+                  <th style={{ padding: '12px', textAlign: 'center', borderBottom: '2px solid #dee2e6' }}>
+                    Status
+                  </th>
+                  <th style={{ padding: '12px', textAlign: 'center', borderBottom: '2px solid #dee2e6' }}>
+                    Time Taken
+                  </th>
+                  <th style={{ padding: '12px', textAlign: 'center', borderBottom: '2px solid #dee2e6' }}>
+                    Completed At
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((result, index) => (
+                  <tr key={result.id} style={{ 
+                    borderBottom: '1px solid #dee2e6',
+                    backgroundColor: index % 2 === 0 ? 'white' : '#f8f9fa'
+                  }}>
+                    <td style={{ padding: '12px', fontWeight: 'bold' }}>
+                      {index === 0 && '🥇 '}
+                      {index === 1 && '🥈 '}
+                      {index === 2 && '🥉 '}
+                      #{index + 1}
+                    </td>
+                    <td style={{ padding: '12px' }}>
+                      <div>
+                        <strong>{result.user?.firstName} {result.user?.lastName}</strong>
+                        <div style={{ fontSize: '12px', color: '#666' }}>
+                          {result.user?.email}
+                        </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: '12px', textAlign: 'center', fontWeight: 'bold' }}>
