@@ -56,3 +56,62 @@ const ForgotPassword = () => {
         )}
 
         {message && (
+          <div style={{ 
+            background: '#d4edda', 
+            color: '#155724', 
+            padding: '12px', 
+            borderRadius: '4px', 
+            marginBottom: '20px',
+            textAlign: 'center'
+          }}>
+            {message}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder="Enter your email address"
+              disabled={loading}
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            className="btn btn-primary" 
+            style={{ width: '100%' }}
+            disabled={loading || !email}
+          >
+            {loading ? 'Sending...' : 'Send Reset Instructions'}
+          </button>
+        </form>
+
+        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+          <Link to="/login">Back to Login</Link>
+        </div>
+
+        {/* Note about email functionality */}
+        <div style={{ 
+          marginTop: '20px', 
+          padding: '10px', 
+          backgroundColor: '#fff3cd', 
+          borderRadius: '4px',
+          fontSize: '14px',
+          textAlign: 'center'
+        }}>
+          <strong>Note:</strong> Email functionality is disabled for testing. 
+          In a production environment, you would receive an email with reset instructions.
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ForgotPassword;
