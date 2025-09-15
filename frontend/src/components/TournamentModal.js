@@ -172,3 +172,90 @@ const TournamentModal = ({
     >
       <form onSubmit={handleSubmit}>
         {/* Global Error Message */}
+        {errors.submit && (
+          <div style={{ 
+            background: '#f8d7da', 
+            color: '#721c24', 
+            padding: '12px', 
+            borderRadius: '4px', 
+            marginBottom: '20px' 
+          }}>
+            {errors.submit}
+          </div>
+        )}
+
+        {/* Creator Field - Assessment Requirement */}
+        <div className="form-group">
+          <label htmlFor="creator">Creator *</label>
+          <input
+            type="text"
+            id="creator"
+            name="creator"
+            value={formData.creator}
+            onChange={handleChange}
+            placeholder="Enter creator name"
+            className={errors.creator ? 'error' : ''}
+          />
+          {errors.creator && (
+            <div className="error-message">{errors.creator}</div>
+          )}
+        </div>
+
+        {/* Tournament Name */}
+        <div className="form-group">
+          <label htmlFor="name">Tournament Name *</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            maxLength="100"
+            placeholder="Enter tournament name"
+            className={errors.name ? 'error' : ''}
+          />
+          {errors.name && (
+            <div className="error-message">{errors.name}</div>
+          )}
+        </div>
+
+        {/* Category */}
+        <div className="form-group">
+          <label htmlFor="category">Category *</label>
+          <select
+            id="category"
+            name="category"
+            value={formData.category}
+            onChange={handleChange}
+            className={errors.category ? 'error' : ''}
+          >
+            <option value="">Select a category</option>
+            {categories.map(category => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+          {errors.category && (
+            <div className="error-message">{errors.category}</div>
+          )}
+        </div>
+
+        {/* Difficulty */}
+        <div className="form-group">
+          <label htmlFor="difficulty">Difficulty *</label>
+          <select
+            id="difficulty"
+            name="difficulty"
+            value={formData.difficulty}
+            onChange={handleChange}
+            className={errors.difficulty ? 'error' : ''}
+          >
+            <option value="">Select difficulty</option>
+            {difficulties.map(difficulty => (
+              <option key={difficulty} value={difficulty}>
+                {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
+              </option>
+            ))}
+          </select>
+          {errors.difficulty && (
+            <div className="error-message">{errors.difficulty}</div>
+          )}
