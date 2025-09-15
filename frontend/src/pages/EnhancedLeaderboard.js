@@ -212,3 +212,74 @@ const EnhancedLeaderboard = () => {
                       padding: '12px', 
                       textAlign: 'center',
                       fontWeight: 'bold',
+                      color: getScoreColor(score.percentage)
+                    }}>
+                      {score.percentage}%
+                    </td>
+                    
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
+                      <span style={{
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        color: 'white',
+                        backgroundColor: score.passed ? '#28a745' : '#dc3545'
+                      }}>
+                        {score.passed ? 'PASSED' : 'FAILED'}
+                      </span>
+                    </td>
+                    
+                    <td style={{ 
+                      padding: '12px', 
+                      textAlign: 'center',
+                      fontSize: '14px',
+                      color: '#666'
+                    }}>
+                      {formatDate(score.completedDate)}
+                    </td>
+                    
+                    <td style={{ 
+                      padding: '12px', 
+                      textAlign: 'center',
+                      fontSize: '14px',
+                      color: '#666'
+                    }}>
+                      {formatTime(score.timeTaken)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+            <h4>No scores available</h4>
+            <p>No players have completed this tournament yet.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Additional Actions */}
+      <div style={{ textAlign: 'center', marginTop: '30px' }}>
+        <Link 
+          to={`/tournament/${id}`} 
+          className="btn btn-primary"
+          style={{ marginRight: '15px' }}
+        >
+          View Tournament Details
+        </Link>
+        {user?.role === 'PLAYER' && (
+          <Link 
+            to={`/tournament/${id}/quiz`} 
+            className="btn btn-success"
+          >
+            Take Quiz
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default EnhancedLeaderboard;
