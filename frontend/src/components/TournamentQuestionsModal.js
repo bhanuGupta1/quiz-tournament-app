@@ -62,3 +62,67 @@ const TournamentQuestionsModal = ({
     >
       {loading && (
         <div style={{ textAlign: 'center', padding: '40px' }}>
+          <div>Loading questions...</div>
+        </div>
+      )}
+
+      {error && (
+        <div style={{ 
+          background: '#f8d7da', 
+          color: '#721c24', 
+          padding: '12px', 
+          borderRadius: '4px', 
+          marginBottom: '20px' 
+        }}>
+          {error}
+        </div>
+      )}
+
+      {!loading && !error && questions.length === 0 && (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+          <p>No questions available for this tournament.</p>
+          <p>Questions are generated when a player starts the quiz.</p>
+        </div>
+      )}
+
+      {!loading && !error && questions.length > 0 && (
+        <div>
+          <div style={{ marginBottom: '20px', padding: '12px', backgroundColor: '#e7f3ff', borderRadius: '4px' }}>
+            <strong>Tournament Details:</strong><br />
+            Category: {tournament?.category} | Difficulty: {tournament?.difficulty} | Total Questions: {questions.length}
+          </div>
+
+          <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+            {questions.map((question, index) => (
+              <div key={index} style={{ 
+                marginBottom: '30px', 
+                padding: '20px', 
+                border: '1px solid #e9ecef', 
+                borderRadius: '8px',
+                backgroundColor: '#fff'
+              }}>
+                <div style={{ marginBottom: '15px' }}>
+                  <strong style={{ color: '#007bff' }}>
+                    Question {question.questionNumber || index + 1} of {question.totalQuestions || questions.length}
+                  </strong>
+                  <span style={{ 
+                    marginLeft: '10px', 
+                    padding: '2px 8px', 
+                    backgroundColor: '#f8f9fa', 
+                    borderRadius: '12px', 
+                    fontSize: '12px',
+                    color: '#666'
+                  }}>
+                    {question.type === 'boolean' ? 'True/False' : 'Multiple Choice'}
+                  </span>
+                </div>
+
+                <div style={{ 
+                  fontSize: '16px', 
+                  fontWeight: '500', 
+                  marginBottom: '15px',
+                  lineHeight: '1.5'
+                }}>
+                  {question.question}
+                </div>
+
