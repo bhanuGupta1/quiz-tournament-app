@@ -223,3 +223,78 @@ const ProfileUpdateModal = ({
         </div>
 
         {/* Phone Number (Additional Attribute 1) */}
+        <div className="form-group">
+          <label htmlFor="phoneNumber">Phone Number</label>
+          <input
+            type="tel"
+            id="phoneNumber"
+            name="phoneNumber"
+            value={formData.phoneNumber}
+            onChange={handleChange}
+            placeholder="Enter phone number (optional)"
+            className={errors.phoneNumber ? 'error' : ''}
+          />
+          {errors.phoneNumber && (
+            <div className="error-message">{errors.phoneNumber}</div>
+          )}
+        </div>
+
+        {/* City (Additional Attribute 2) */}
+        <div className="form-group">
+          <label htmlFor="city">City</label>
+          <input
+            type="text"
+            id="city"
+            name="city"
+            value={formData.city}
+            onChange={handleChange}
+            placeholder="Enter your city (optional)"
+            className={errors.city ? 'error' : ''}
+          />
+          {errors.city && (
+            <div className="error-message">{errors.city}</div>
+          )}
+        </div>
+
+        {/* Preferred Category (Additional Attribute 3) */}
+        <div className="form-group">
+          <label htmlFor="preferredCategory">Preferred Quiz Category</label>
+          <select
+            id="preferredCategory"
+            name="preferredCategory"
+            value={formData.preferredCategory}
+            onChange={handleChange}
+          >
+            <option value="">Select preferred category (optional)</option>
+            {categories.map(category => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Form Actions */}
+        <div style={{ display: 'flex', gap: '15px', marginTop: '30px' }}>
+          <button 
+            type="button" 
+            onClick={onClose}
+            className="btn btn-secondary"
+            style={{ flex: 1 }}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+          <button 
+            type="submit" 
+            className="btn btn-primary"
+            style={{ flex: 1 }}
+            disabled={loading}
+          >
+            {loading ? 'Updating...' : 'Update Profile'}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+};
+
+export default ProfileUpdateModal;
