@@ -57,3 +57,62 @@ public class QuizAnswer {
     }
     
     public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public QuizResult getQuizResult() {
+        return quizResult;
+    }
+    
+    public void setQuizResult(QuizResult quizResult) {
+        this.quizResult = quizResult;
+    }
+    
+    public Integer getQuestionNumber() {
+        return questionNumber;
+    }
+    
+    public void setQuestionNumber(Integer questionNumber) {
+        this.questionNumber = questionNumber;
+    }
+    
+    public String getQuestionText() {
+        return questionText;
+    }
+    
+    public void setQuestionText(String questionText) {
+        this.questionText = questionText;
+    }
+    
+    public String getUserAnswer() {
+        return userAnswer;
+    }
+    
+    public void setUserAnswer(String userAnswer) {
+        this.userAnswer = userAnswer;
+    }
+    
+    public String getCorrectAnswer() {
+        return correctAnswer;
+    }
+    
+    public void setCorrectAnswer(String correctAnswer) {
+        this.correctAnswer = correctAnswer;
+    }
+    
+    public Boolean getIsCorrect() {
+        return isCorrect;
+    }
+    
+    public void setIsCorrect(Boolean isCorrect) {
+        this.isCorrect = isCorrect;
+    }
+    
+    public LocalDateTime getAnsweredAt() {
+        return answeredAt;
+    }
+    
+    public void setAnsweredAt(LocalDateTime answeredAt) {
+        this.answeredAt = answeredAt;
+    }
+}
