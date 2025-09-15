@@ -74,3 +74,80 @@ public class AdminQuestionResponse {
     }
 
     public void setDifficulty(String difficulty) {
+        this.difficulty = difficulty;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public List<String> getAnswerOptions() {
+        return answerOptions;
+    }
+
+    public void setAnswerOptions(List<String> answerOptions) {
+        this.answerOptions = answerOptions;
+    }
+
+    public String getCorrectAnswer() {
+        return correctAnswer;
+    }
+
+    public void setCorrectAnswer(String correctAnswer) {
+        this.correctAnswer = correctAnswer;
+    }
+
+    public List<String> getIncorrectAnswers() {
+        return incorrectAnswers;
+    }
+
+    public void setIncorrectAnswers(List<String> incorrectAnswers) {
+        this.incorrectAnswers = incorrectAnswers;
+    }
+
+    public Integer getQuestionNumber() {
+        return questionNumber;
+    }
+
+    public void setQuestionNumber(Integer questionNumber) {
+        this.questionNumber = questionNumber;
+    }
+
+    public Integer getTotalQuestions() {
+        return totalQuestions;
+    }
+
+    public void setTotalQuestions(Integer totalQuestions) {
+        this.totalQuestions = totalQuestions;
+    }
+
+    // Helper methods
+    public boolean isTrueFalseQuestion() {
+        return "boolean".equalsIgnoreCase(type);
+    }
+
+    public boolean isMultipleChoiceQuestion() {
+        return "multiple".equalsIgnoreCase(type);
+    }
+
+    public int getAnswerCount() {
+        return answerOptions != null ? answerOptions.size() : 0;
+    }
+
+    @Override
+    public String toString() {
+        return "AdminQuestionResponse{" +
+                "question='" + question + '\'' +
+                ", type='" + type + '\'' +
+                ", difficulty='" + difficulty + '\'' +
+                ", category='" + category + '\'' +
+                ", correctAnswer='" + correctAnswer + '\'' +
+                ", questionNumber=" + questionNumber +
+                ", totalQuestions=" + totalQuestions +
+                '}';
+    }
+}
