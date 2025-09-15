@@ -69,3 +69,74 @@ const EnhancedLeaderboard = () => {
     return `${minutes}m ${remainingSeconds}s`;
   };
 
+  if (loading) {
+    return (
+      <div className="container">
+        <div style={{ textAlign: 'center', padding: '50px' }}>
+          Loading tournament scores...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container">
+        <div style={{ 
+          background: '#f8d7da', 
+          color: '#721c24', 
+          padding: '15px', 
+          borderRadius: '6px', 
+          marginBottom: '20px',
+          textAlign: 'center'
+        }}>
+          {error}
+        </div>
+        <div style={{ textAlign: 'center' }}>
+          <button onClick={() => navigate('/dashboard')} className="btn btn-secondary">
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container">
+      {/* Tournament Header */}
+      <div className="card" style={{ marginBottom: '30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h1 style={{ margin: 0 }}>🏆 Tournament Scores</h1>
+          <Link to="/dashboard" className="btn btn-secondary">
+            Back to Dashboard
+          </Link>
+        </div>
+        
+        <div style={{ marginBottom: '20px' }}>
+          <h2 style={{ color: '#007bff', margin: '0 0 10px 0' }}>
+            {tournamentData.tournament.name}
+          </h2>
+          <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', color: '#666' }}>
+            <span><strong>Category:</strong> {tournamentData.tournament.category}</span>
+            <span><strong>Difficulty:</strong> {tournamentData.tournament.difficulty}</span>
+          </div>
+        </div>
+
+        {/* Statistics Summary */}
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+          gap: '20px',
+          padding: '20px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '8px'
+        }}>
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#007bff' }}>
+              {tournamentData.statistics.totalPlayers}
+            </div>
+            <div style={{ fontSize: '14px', color: '#666' }}>Total Players</div>
+          </div>
+          
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#28a745' }}>
