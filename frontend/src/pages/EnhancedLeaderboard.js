@@ -140,3 +140,75 @@ const EnhancedLeaderboard = () => {
           
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#28a745' }}>
+              {tournamentData.statistics.averageScore}%
+            </div>
+            <div style={{ fontSize: '14px', color: '#666' }}>Average Score</div>
+          </div>
+          
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#dc3545' }}>
+              ❤️ {tournamentData.statistics.likesCount}
+            </div>
+            <div style={{ fontSize: '14px', color: '#666' }}>Likes</div>
+          </div>
+          
+          <div style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#ffc107' }}>
+              {tournamentData.statistics.passRate}%
+            </div>
+            <div style={{ fontSize: '14px', color: '#666' }}>Pass Rate</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Scores Table */}
+      <div className="card">
+        <h3 style={{ marginBottom: '20px' }}>📊 Player Scores (Sorted by Score)</h3>
+        
+        {tournamentData.scores.length > 0 ? (
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '2px solid #dee2e6', backgroundColor: '#f8f9fa' }}>
+                  <th style={{ padding: '12px', textAlign: 'center' }}>Rank</th>
+                  <th style={{ padding: '12px', textAlign: 'left' }}>Player Name</th>
+                  <th style={{ padding: '12px', textAlign: 'center' }}>Score</th>
+                  <th style={{ padding: '12px', textAlign: 'center' }}>Percentage</th>
+                  <th style={{ padding: '12px', textAlign: 'center' }}>Status</th>
+                  <th style={{ padding: '12px', textAlign: 'center' }}>Completed Date</th>
+                  <th style={{ padding: '12px', textAlign: 'center' }}>Time Taken</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tournamentData.scores.map((score, index) => (
+                  <tr key={index} style={{ 
+                    borderBottom: '1px solid #dee2e6',
+                    backgroundColor: score.rank <= 3 ? '#fff3cd' : 'transparent'
+                  }}>
+                    <td style={{ 
+                      padding: '12px', 
+                      textAlign: 'center',
+                      fontSize: '1.2rem',
+                      fontWeight: 'bold'
+                    }}>
+                      {getRankIcon(score.rank)}
+                    </td>
+                    
+                    <td style={{ padding: '12px' }}>
+                      <div style={{ fontWeight: 'bold' }}>{score.playerName}</div>
+                      <div style={{ fontSize: '14px', color: '#666' }}>@{score.username}</div>
+                    </td>
+                    
+                    <td style={{ 
+                      padding: '12px', 
+                      textAlign: 'center',
+                      fontWeight: 'bold',
+                      fontSize: '1.1rem'
+                    }}>
+                      {score.score}/{score.totalQuestions}
+                    </td>
+                    
+                    <td style={{ 
+                      padding: '12px', 
+                      textAlign: 'center',
+                      fontWeight: 'bold',
