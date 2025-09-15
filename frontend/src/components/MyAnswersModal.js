@@ -204,3 +204,71 @@ const MyAnswersModal = ({
                     }}>
                       {answer.isCorrect ? '✓' : '✗'} Your Answer:
                     </strong>
+                    <div style={getAnswerStyle(answer.isCorrect)}>
+                      {answer.userAnswer}
+                    </div>
+                  </div>
+
+                  <div>
+                    <strong style={{ 
+                      color: '#28a745', 
+                      marginBottom: '8px', 
+                      display: 'block',
+                      fontSize: '14px'
+                    }}>
+                      ✓ Correct Answer:
+                    </strong>
+                    <div style={getAnswerStyle(true)}>
+                      {answer.correctAnswer}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ 
+                  marginTop: '12px', 
+                  fontSize: '12px', 
+                  color: '#666',
+                  textAlign: 'right'
+                }}>
+                  Answered: {new Date(answer.answeredAt).toLocaleString()}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Performance Tips */}
+          {answerData.quizResult && !answerData.quizResult.passed && (
+            <div style={{ 
+              marginTop: '20px', 
+              padding: '15px', 
+              backgroundColor: '#fff3cd', 
+              borderRadius: '6px',
+              border: '1px solid #ffeaa7'
+            }}>
+              <h5 style={{ margin: '0 0 10px 0', color: '#856404' }}>
+                💡 Tips for Improvement:
+              </h5>
+              <ul style={{ margin: '0', paddingLeft: '20px', color: '#856404' }}>
+                <li>Review the questions you got wrong</li>
+                <li>Study more about {answerData.tournament.category}</li>
+                <li>Try other {answerData.tournament.difficulty} level tournaments</li>
+                <li>Practice makes perfect - keep taking quizzes!</li>
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div style={{ marginTop: '25px', textAlign: 'right' }}>
+        <button 
+          onClick={onClose}
+          className="btn btn-secondary"
+        >
+          Close
+        </button>
+      </div>
+    </Modal>
+  );
+};
+
+export default MyAnswersModal;
