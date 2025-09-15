@@ -85,3 +85,90 @@ const TournamentModal = ({
     }
 
     if (formData.startDate && formData.endDate) {
+      if (new Date(formData.startDate) >= new Date(formData.endDate)) {
+        newErrors.endDate = 'End date must be after start date';
+      }
+    }
+
+    // Min passing score validation
+    if (formData.minPassingScore < 0 || formData.minPassingScore > 100) {
+      newErrors.minPassingScore = 'Minimum passing score must be between 0 and 100';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: name === 'minPassingScore' ? parseFloat(value) || 0 : value
+    }));
+
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      let response;
+      if (mode === 'create') {
+        response = await api.post('/api/tournaments', formData);
+      } else {
+        response = await api.put(`/api/tournaments/${tournament.id}`, formData);
+      }
+
+      if (response.data.success) {
+        onSuccess(response.data.tournament);
+        onClose();
+      } else {
+        setErrors({ submit: response.data.error || `Failed to ${mode} tournament` });
+      }
+    } catch (error) {
+      if (error.response?.status === 401) {
+        setErrors({ submit: 'You are not authorized. Please login as admin.' });
+      } else if (error.response?.status === 403) {
+        setErrors({ submit: 'Access denied. Admin privileges required.' });
+      } else {
+        setErrors({ 
+          submit: error.response?.data?.error || 
+                  error.response?.data?.message || 
+                  `Failed to ${mode} tournament` 
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const categories = [
+    'Science', 'History', 'Sports', 'Entertainment', 
+    'Geography', 'Literature', 'Technology', 'General Knowledge',
+    'Mathematics', 'Art', 'Music', 'Movies'
+  ];
+
+  const difficulties = ['easy', 'medium', 'hard'];
+
+  return (
+    <Modal 
+      isOpen={isOpen} 
+      onClose={onClose} 
+      title={mode === 'create' ? 'Create New Tournament' : 'Update Tournament'}
+      size="medium"
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Global Error Message */}
