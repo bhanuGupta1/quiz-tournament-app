@@ -259,3 +259,90 @@ const TournamentModal = ({
           {errors.difficulty && (
             <div className="error-message">{errors.difficulty}</div>
           )}
+        </div>
+
+        {/* Date Fields */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="form-group">
+            <label htmlFor="startDate">Start Date *</label>
+            <input
+              type="date"
+              id="startDate"
+              name="startDate"
+              value={formData.startDate}
+              onChange={handleChange}
+              className={errors.startDate ? 'error' : ''}
+            />
+            {errors.startDate && (
+              <div className="error-message">{errors.startDate}</div>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="endDate">End Date *</label>
+            <input
+              type="date"
+              id="endDate"
+              name="endDate"
+              value={formData.endDate}
+              onChange={handleChange}
+              min={formData.startDate}
+              className={errors.endDate ? 'error' : ''}
+            />
+            {errors.endDate && (
+              <div className="error-message">{errors.endDate}</div>
+            )}
+          </div>
+        </div>
+
+        {/* Min Passing Score */}
+        <div className="form-group">
+          <label htmlFor="minPassingScore">Minimum Passing Score (%) *</label>
+          <input
+            type="number"
+            id="minPassingScore"
+            name="minPassingScore"
+            value={formData.minPassingScore}
+            onChange={handleChange}
+            min="0"
+            max="100"
+            placeholder="70"
+            className={errors.minPassingScore ? 'error' : ''}
+          />
+          {errors.minPassingScore && (
+            <div className="error-message">{errors.minPassingScore}</div>
+          )}
+          <small style={{ color: '#666', fontSize: '14px' }}>
+            Participants need this score to pass the tournament
+          </small>
+        </div>
+
+        {/* Form Actions */}
+        <div style={{ display: 'flex', gap: '15px', marginTop: '30px' }}>
+          <button 
+            type="button" 
+            onClick={onClose}
+            className="btn btn-secondary"
+            style={{ flex: 1 }}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+          <button 
+            type="submit" 
+            className="btn btn-primary"
+            style={{ flex: 1 }}
+            disabled={loading}
+          >
+            {loading ? 
+              (mode === 'create' ? 'Creating...' : 'Updating...') : 
+              (mode === 'create' ? 'Create Tournament' : 'Update Tournament')
+            }
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+};
+
+export default TournamentModal;
