@@ -75,3 +75,81 @@ const DetailedAnswersModal = ({
         <div style={{ 
           background: '#f8d7da', 
           color: '#721c24', 
+          padding: '12px', 
+          borderRadius: '4px', 
+          marginBottom: '20px' 
+        }}>
+          {error}
+        </div>
+      )}
+
+      {!loading && !error && answerData && (
+        <div>
+          {/* Summary */}
+          <div style={{ marginBottom: '20px', padding: '12px', backgroundColor: '#e7f3ff', borderRadius: '4px' }}>
+            <strong>Tournament Summary:</strong><br />
+            Category: {answerData.tournament.category} | Difficulty: {answerData.tournament.difficulty}<br />
+            Total Users: {answerData.totalUsers} | Total Answers: {answerData.totalAnswers}
+          </div>
+
+          {/* User Filter */}
+          <div style={{ marginBottom: '20px' }}>
+            <label htmlFor="userFilter" style={{ marginRight: '10px', fontWeight: 'bold' }}>
+              Filter by User:
+            </label>
+            <select 
+              id="userFilter"
+              value={selectedUser} 
+              onChange={(e) => setSelectedUser(e.target.value)}
+              style={{ padding: '5px 10px', borderRadius: '4px', border: '1px solid #ddd' }}
+            >
+              <option value="all">All Users</option>
+              {Object.keys(answerData.answersByUser).map(user => (
+                <option key={user} value={user}>{user}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Detailed Answers */}
+          <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+            {filteredUsers.map((user) => (
+              <div key={user} style={{ 
+                marginBottom: '30px', 
+                padding: '20px', 
+                border: '1px solid #e9ecef', 
+                borderRadius: '8px',
+                backgroundColor: '#fff'
+              }}>
+                <h4 style={{ 
+                  margin: '0 0 15px 0', 
+                  color: '#007bff',
+                  borderBottom: '2px solid #007bff',
+                  paddingBottom: '5px'
+                }}>
+                  👤 {user}
+                </h4>
+
+                {answerData.answersByUser[user].map((answer, index) => (
+                  <div key={index} style={{ 
+                    marginBottom: '20px', 
+                    padding: '15px', 
+                    backgroundColor: '#f8f9fa', 
+                    borderRadius: '6px',
+                    border: '1px solid #e9ecef'
+                  }}>
+                    <div style={{ marginBottom: '10px' }}>
+                      <strong style={{ color: '#495057' }}>
+                        Question {answer.questionNumber}:
+                      </strong>
+                    </div>
+
+                    <div style={{ 
+                      fontSize: '15px', 
+                      marginBottom: '12px',
+                      lineHeight: '1.4',
+                      color: '#333'
+                    }}>
+                      {answer.questionText}
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
