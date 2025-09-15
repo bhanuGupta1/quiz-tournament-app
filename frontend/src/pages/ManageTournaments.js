@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import TournamentModal from '../components/TournamentModal';
+import TournamentQuestionsModal from '../components/TournamentQuestionsModal';
+import TournamentTable from '../components/TournamentTable';
 
 const ManageTournaments = () => {
   const [tournaments, setTournaments] = useState([]);
@@ -13,6 +16,13 @@ const ManageTournaments = () => {
     category: 'all',
     difficulty: 'all'
   });
+  
+  // Modal states - Assessment Requirements
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showQuestionsModal, setShowQuestionsModal] = useState(false);
+  const [selectedTournament, setSelectedTournament] = useState(null);
+  const [viewMode, setViewMode] = useState('table'); // 'table' or 'grid'
   
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -66,8 +76,9 @@ const ManageTournaments = () => {
     }));
   };
 
-  const handleDeleteTournament = async (tournamentId) => {
-    if (!window.confirm('Are you sure you want to delete this tournament?')) {
+  const handleDeleteTournament = async (tournamentId, tournamentName) => {
+    // Assessment Requirement: User confirmation prompt
+    if (!window.confirm(`Are you sure you want to delete "${tournamentName}"?\n\nThis action cannot be undone.`)) {
       return;
     }
 
@@ -75,9 +86,33 @@ const ManageTournaments = () => {
       await api.delete(`/api/tournaments/${tournamentId}`);
       setTournaments(prev => prev.filter(t => t.id !== tournamentId));
     } catch (error) {
-      alert('Failed to delete tournament');
-      // Error details available in development mode
+      alert('Failed to delete tournament: ' + (error.response?.data?.error || error.message));
     }
+  };
+
+  // Modal handlers - Assessment Requirements
+  const handleCreateSuccess = (newTournament) => {
+    setTournaments(prev => [newTournament, ...prev]);
+  };
+
+  const handleUpdateSuccess = (updatedTournament) => {
+    setTournaments(prev => prev.map(t => 
+      t.id === updatedTournament.id ? updatedTournament : t
+    ));
+  };
+
+  const handleViewQuestions = (tournament) => {
+    setSelectedTournament(tournament);
+    setShowQuestionsModal(true);
+  };
+
+  const handleEditTournament = (tournament) => {
+    setSelectedTournament(tournament);
+    setShowUpdateModal(true);
+  };
+
+  const handleViewDetails = (tournament) => {
+    navigate(`/tournament/${tournament.id}`);
   };
 
   const getStatusColor = (status) => {
@@ -106,11 +141,35 @@ const ManageTournaments = () => {
     <div className="container">
       <div style={{ marginBottom: '30px' }}>
         <h1>Manage All Tournaments</h1>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px' }}>
-          <p>Total: {filteredTournaments.length} tournaments</p>
-          <Link to="/admin/create-tournament" className="btn btn-primary">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px', flexWrap: 'wrap', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <p style={{ margin: 0 }}>Total: {filteredTournaments.length} tournaments</p>
+            
+            {/* View Mode Toggle */}
+            <div style={{ display: 'flex', gap: '5px' }}>
+              <button
+                onClick={() => setViewMode('table')}
+                className={`btn ${viewMode === 'table' ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ padding: '6px 12px', fontSize: '14px' }}
+              >
+                Table
+              </button>
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`btn ${viewMode === 'grid' ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ padding: '6px 12px', fontSize: '14px' }}
+              >
+                Grid
+              </button>
+            </div>
+          </div>
+          
+          <button 
+            onClick={() => setShowCreateModal(true)}
+            className="btn btn-primary"
+          >
             Create New Tournament
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -173,7 +232,7 @@ const ManageTournaments = () => {
         </div>
       </div>
 
-      {/* Tournaments Grid */}
+      {/* Tournament Display - Assessment Requirements */}
       {filteredTournaments.length > 0 ? (
         <div className="quiz-grid">
           {filteredTournaments.map((tournament) => (
