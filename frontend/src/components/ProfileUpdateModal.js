@@ -148,3 +148,78 @@ const ProfileUpdateModal = ({
             color: '#721c24', 
             padding: '12px', 
             borderRadius: '4px', 
+            marginBottom: '20px' 
+          }}>
+            {errors.submit}
+          </div>
+        )}
+
+        {/* Username */}
+        <div className="form-group">
+          <label htmlFor="username">Username *</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            value={formData.username}
+            onChange={handleChange}
+            placeholder="Enter username"
+            className={errors.username ? 'error' : ''}
+          />
+          {errors.username && (
+            <div className="error-message">{errors.username}</div>
+          )}
+        </div>
+
+        {/* First Name */}
+        <div className="form-group">
+          <label htmlFor="firstName">First Name *</label>
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleChange}
+            placeholder="Enter first name"
+            className={errors.firstName ? 'error' : ''}
+          />
+          {errors.firstName && (
+            <div className="error-message">{errors.firstName}</div>
+          )}
+        </div>
+
+        {/* Last Name */}
+        <div className="form-group">
+          <label htmlFor="lastName">Last Name *</label>
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            value={formData.lastName}
+            onChange={handleChange}
+            placeholder="Enter last name"
+            className={errors.lastName ? 'error' : ''}
+          />
+          {errors.lastName && (
+            <div className="error-message">{errors.lastName}</div>
+          )}
+        </div>
+
+        {/* Email */}
+        <div className="form-group">
+          <label htmlFor="email">Email *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="Enter email address"
+            className={errors.email ? 'error' : ''}
+          />
+          {errors.email && (
+            <div className="error-message">{errors.email}</div>
+          )}
+        </div>
+
+        {/* Phone Number (Additional Attribute 1) */}
