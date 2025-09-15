@@ -234,8 +234,19 @@ const ManageTournaments = () => {
 
       {/* Tournament Display - Assessment Requirements */}
       {filteredTournaments.length > 0 ? (
-        <div className="quiz-grid">
-          {filteredTournaments.map((tournament) => (
+        viewMode === 'table' ? (
+          /* Assessment Requirement: Table view with creator, name, category, difficulty */
+          <TournamentTable
+            tournaments={filteredTournaments}
+            onEdit={handleEditTournament}
+            onDelete={handleDeleteTournament}
+            onViewQuestions={handleViewQuestions}
+            onViewDetails={handleViewDetails}
+          />
+        ) : (
+          /* Grid view for visual preference */
+          <div className="quiz-grid">
+            {filteredTournaments.map((tournament) => (
             <div key={tournament.id} className="quiz-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
                 <h4 style={{ margin: 0, flex: 1 }}>{tournament.name}</h4>
@@ -265,34 +276,48 @@ const ManageTournaments = () => {
                 <span>Created by: {tournament.createdBy?.username || 'Admin'}</span>
               </div>
 
-              <div style={{ display: 'flex', gap: '8px', marginTop: '15px' }}>
-                <Link 
-                  to={`/tournament/${tournament.id}`} 
-                  className="btn btn-secondary"
-                  style={{ flex: 1, fontSize: '14px', padding: '8px' }}
-                >
-                  View
-                </Link>
-                <Link 
-                  to={`/leaderboard/${tournament.id}`} 
-                  className="btn btn-primary"
-                  style={{ flex: 1, fontSize: '14px', padding: '8px' }}
-                >
-                  Leaderboard
-                </Link>
-                <Link 
-                  to={`/admin/tournament/${tournament.id}/results`} 
+              <div style={{ display: 'flex', gap: '8px', marginTop: '15px', flexWrap: 'wrap' }}>
+                {/* Assessment Requirement: Click tournament name to view questions */}
+                <button 
+                  onClick={() => handleViewQuestions(tournament)}
                   className="btn btn-info"
                   style={{ 
-                    flex: 1, 
+                    flex: '1 1 auto', 
                     fontSize: '14px', 
                     padding: '8px',
                     backgroundColor: '#17a2b8',
                     color: 'white',
-                    border: 'none'
+                    border: 'none',
+                    minWidth: '80px'
                   }}
+                  title="View tournament questions and answers"
                 >
-                  Results
+                  Questions
+                </button>
+                
+                <button 
+                  onClick={() => handleEditTournament(tournament)}
+                  className="btn btn-warning"
+                  style={{ 
+                    flex: '1 1 auto', 
+                    fontSize: '14px', 
+                    padding: '8px',
+                    backgroundColor: '#ffc107',
+                    color: '#212529',
+                    border: 'none',
+                    minWidth: '60px'
+                  }}
+                  title="Edit tournament details"
+                >
+                  Edit
+                </button>
+
+                <Link 
+                  to={`/tournament/${tournament.id}`} 
+                  className="btn btn-secondary"
+                  style={{ flex: '1 1 auto', fontSize: '14px', padding: '8px', minWidth: '60px' }}
+                >
+                  View
                 </Link>
                 {process.env.NODE_ENV === 'development' && (
                   <button 
