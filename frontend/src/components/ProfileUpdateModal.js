@@ -73,3 +73,78 @@ const ProfileUpdateModal = ({
     if (formData.city && formData.city.length > 100) {
       newErrors.city = 'City cannot exceed 100 characters';
     }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+
+    // Clear error for this field when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await api.put('/api/auth/profile', formData);
+
+      if (response.data.success) {
+        onSuccess(response.data.user);
+        onClose();
+      } else {
+        setErrors({ submit: response.data.error || 'Failed to update profile' });
+      }
+    } catch (error) {
+      if (error.response?.status === 401) {
+        setErrors({ submit: 'You are not authorized. Please login again.' });
+      } else {
+        setErrors({ 
+          submit: error.response?.data?.error || 
+                  error.response?.data?.message || 
+                  'Failed to update profile' 
+        });
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const categories = [
+    'Science', 'History', 'Sports', 'Entertainment', 
+    'Geography', 'Literature', 'Technology', 'General Knowledge',
+    'Mathematics', 'Art', 'Music', 'Movies'
+  ];
+
+  return (
+    <Modal 
+      isOpen={isOpen} 
+      onClose={onClose} 
+      title="Update Profile"
+      size="medium"
+    >
+      <form onSubmit={handleSubmit}>
+        {/* Global Error Message */}
+        {errors.submit && (
+          <div style={{ 
+            background: '#f8d7da', 
+            color: '#721c24', 
+            padding: '12px', 
+            borderRadius: '4px', 
