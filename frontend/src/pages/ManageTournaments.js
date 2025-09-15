@@ -319,49 +319,36 @@ const ManageTournaments = () => {
                 >
                   View
                 </Link>
-                {process.env.NODE_ENV === 'development' && (
-                  <button 
-                    onClick={async () => {
-                      try {
-                        const response = await api.get(`/api/tournaments/${tournament.id}/debug`);
-                        console.log('Debug data:', response.data);
-                        alert(`Debug Info:\nQuiz Results: ${response.data.quizResultsCount}\nCheck console for details`);
-                      } catch (error) {
-                        console.error('Debug error:', error);
-                        alert('Debug failed: ' + error.message);
-                      }
-                    }}
-                    className="btn"
-                    style={{ 
-                      flex: 1, 
-                      fontSize: '12px', 
-                      padding: '8px',
-                      backgroundColor: '#6c757d',
-                      color: 'white',
-                      border: 'none'
-                    }}
-                  >
-                    Debug
-                  </button>
-                )}
+                
+                <Link 
+                  to={`/leaderboard/${tournament.id}`} 
+                  className="btn btn-primary"
+                  style={{ flex: '1 1 auto', fontSize: '14px', padding: '8px', minWidth: '80px' }}
+                >
+                  Leaderboard
+                </Link>
+                
                 <button 
-                  onClick={() => handleDeleteTournament(tournament.id)}
+                  onClick={() => handleDeleteTournament(tournament.id, tournament.name)}
                   className="btn"
                   style={{ 
-                    flex: 1, 
+                    flex: '1 1 auto', 
                     fontSize: '14px', 
                     padding: '8px',
                     backgroundColor: '#dc3545', 
                     color: 'white',
-                    border: 'none'
+                    border: 'none',
+                    minWidth: '60px'
                   }}
+                  title="Delete tournament permanently"
                 >
                   Delete
                 </button>
               </div>
             </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )
       ) : (
         <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
           <h3>No tournaments found</h3>
@@ -374,6 +361,35 @@ const ManageTournaments = () => {
           </button>
         </div>
       )}
+
+      {/* Assessment Requirement: Modal Forms */}
+      <TournamentModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSuccess={handleCreateSuccess}
+        mode="create"
+      />
+
+      <TournamentModal
+        isOpen={showUpdateModal}
+        onClose={() => {
+          setShowUpdateModal(false);
+          setSelectedTournament(null);
+        }}
+        onSuccess={handleUpdateSuccess}
+        tournament={selectedTournament}
+        mode="update"
+      />
+
+      {/* Assessment Requirement: View Questions Modal */}
+      <TournamentQuestionsModal
+        isOpen={showQuestionsModal}
+        onClose={() => {
+          setShowQuestionsModal(false);
+          setSelectedTournament(null);
+        }}
+        tournament={selectedTournament}
+      />
     </div>
   );
 };
