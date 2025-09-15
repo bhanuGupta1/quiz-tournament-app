@@ -135,3 +135,72 @@ const MyAnswersModal = ({
                 marginTop: '15px', 
                 padding: '10px', 
                 backgroundColor: answerData.quizResult.passed ? '#d4edda' : '#f8d7da',
+                borderRadius: '4px',
+                textAlign: 'center'
+              }}>
+                <strong>
+                  {answerData.quizResult.passed 
+                    ? '🎉 Congratulations! You passed this tournament!' 
+                    : `You need ${answerData.tournament.minPassingScore || 70}% to pass. Keep practicing!`
+                  }
+                </strong>
+              </div>
+            )}
+          </div>
+
+          {/* Detailed Answers */}
+          <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
+            <h4 style={{ marginBottom: '20px', color: '#333' }}>
+              📝 Question-by-Question Review
+            </h4>
+
+            {answerData.answers.map((answer, index) => (
+              <div key={index} style={{ 
+                marginBottom: '25px', 
+                padding: '20px', 
+                border: '1px solid #e9ecef', 
+                borderRadius: '8px',
+                backgroundColor: '#fff',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+              }}>
+                <div style={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  marginBottom: '15px'
+                }}>
+                  <strong style={{ color: '#495057', fontSize: '16px' }}>
+                    Question {answer.questionNumber}
+                  </strong>
+                  <span style={{
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    fontSize: '14px',
+                    fontWeight: 'bold',
+                    backgroundColor: answer.isCorrect ? '#28a745' : '#dc3545',
+                    color: 'white'
+                  }}>
+                    {answer.isCorrect ? '✓ Correct' : '✗ Incorrect'}
+                  </span>
+                </div>
+
+                <div style={{ 
+                  fontSize: '15px', 
+                  marginBottom: '15px',
+                  lineHeight: '1.5',
+                  color: '#333',
+                  fontWeight: '500'
+                }}>
+                  {answer.questionText}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                  <div>
+                    <strong style={{ 
+                      color: answer.isCorrect ? '#28a745' : '#dc3545',
+                      marginBottom: '8px', 
+                      display: 'block',
+                      fontSize: '14px'
+                    }}>
+                      {answer.isCorrect ? '✓' : '✗'} Your Answer:
+                    </strong>
