@@ -126,3 +126,67 @@ const TournamentQuestionsModal = ({
                   {question.question}
                 </div>
 
+                <div style={{ marginBottom: '15px' }}>
+                  <strong style={{ color: '#28a745', marginBottom: '8px', display: 'block' }}>
+                    ✓ Correct Answer:
+                  </strong>
+                  <div style={getAnswerStyle(question.correctAnswer, question.correctAnswer)}>
+                    {question.correctAnswer}
+                  </div>
+                </div>
+
+                {question.incorrectAnswers && question.incorrectAnswers.length > 0 && (
+                  <div>
+                    <strong style={{ color: '#dc3545', marginBottom: '8px', display: 'block' }}>
+                      ✗ Incorrect Answers:
+                    </strong>
+                    {question.incorrectAnswers.map((answer, answerIndex) => (
+                      <div key={answerIndex} style={getAnswerStyle(answer, question.correctAnswer)}>
+                        {answer}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div style={{ 
+                  marginTop: '15px', 
+                  padding: '8px 0', 
+                  borderTop: '1px solid #e9ecef',
+                  fontSize: '14px',
+                  color: '#666'
+                }}>
+                  Category: {question.category} | Difficulty: {question.difficulty}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ 
+            marginTop: '20px', 
+            padding: '15px', 
+            backgroundColor: '#f8f9fa', 
+            borderRadius: '4px',
+            textAlign: 'center'
+          }}>
+            <strong>Total Questions: {questions.length}</strong>
+            <br />
+            <small style={{ color: '#666' }}>
+              Questions are sourced from OpenTDB and cached for consistent gameplay
+            </small>
+          </div>
+        </div>
+      )}
+
+      <div style={{ marginTop: '20px', textAlign: 'right' }}>
+        <button 
+          onClick={onClose}
+          className="btn btn-secondary"
+        >
+          Close
+        </button>
+      </div>
+    </Modal>
+  );
+};
+
+export default TournamentQuestionsModal;
