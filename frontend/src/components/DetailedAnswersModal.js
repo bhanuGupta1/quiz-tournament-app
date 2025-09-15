@@ -153,3 +153,80 @@ const DetailedAnswersModal = ({
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                      <div>
+                        <strong style={{ 
+                          color: answer.isCorrect ? '#28a745' : '#dc3545',
+                          marginBottom: '5px', 
+                          display: 'block' 
+                        }}>
+                          {answer.isCorrect ? '✓' : '✗'} User's Answer:
+                        </strong>
+                        <div style={getAnswerStyle(answer.isCorrect)}>
+                          {answer.userAnswer}
+                        </div>
+                      </div>
+
+                      <div>
+                        <strong style={{ 
+                          color: '#28a745', 
+                          marginBottom: '5px', 
+                          display: 'block' 
+                        }}>
+                          ✓ Correct Answer:
+                        </strong>
+                        <div style={getAnswerStyle(true)}>
+                          {answer.correctAnswer}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ 
+                      marginTop: '10px', 
+                      fontSize: '12px', 
+                      color: '#666',
+                      textAlign: 'right'
+                    }}>
+                      Answered: {new Date(answer.answeredAt).toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+
+                {/* User Summary */}
+                <div style={{ 
+                  marginTop: '15px', 
+                  padding: '10px', 
+                  backgroundColor: '#e9ecef', 
+                  borderRadius: '4px',
+                  textAlign: 'center'
+                }}>
+                  <strong>
+                    User Score: {answerData.answersByUser[user].filter(a => a.isCorrect).length} / {answerData.answersByUser[user].length} correct
+                    ({Math.round((answerData.answersByUser[user].filter(a => a.isCorrect).length / answerData.answersByUser[user].length) * 100)}%)
+                  </strong>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {Object.keys(answerData.answersByUser).length === 0 && (
+            <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+              <p>No detailed answers available for this tournament.</p>
+              <p>Detailed answers are only available for quizzes completed after this feature was added.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div style={{ marginTop: '20px', textAlign: 'right' }}>
+        <button 
+          onClick={onClose}
+          className="btn btn-secondary"
+        >
+          Close
+        </button>
+      </div>
+    </Modal>
+  );
+};
+
+export default DetailedAnswersModal;
