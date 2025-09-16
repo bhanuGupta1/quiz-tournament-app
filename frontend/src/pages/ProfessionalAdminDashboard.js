@@ -239,3 +239,84 @@ const ProfessionalAdminDashboard = () => {
               borderRadius: '8px'
             }}
           >
+            🎯 Create New Tournament
+          </button>
+          
+          <button 
+            onClick={() => setActiveTab('tournaments')}
+            className="btn btn-secondary"
+            style={{ 
+              padding: '15px 20px',
+              fontSize: '16px',
+              borderRadius: '8px'
+            }}
+          >
+            📋 Manage All Tournaments
+          </button>
+          
+          <button 
+            onClick={() => setActiveTab('analytics')}
+            className="btn btn-info"
+            style={{ 
+              padding: '15px 20px',
+              fontSize: '16px',
+              backgroundColor: '#17a2b8',
+              borderRadius: '8px'
+            }}
+          >
+            📈 View Analytics
+          </button>
+          
+          <button 
+            onClick={() => window.open('/api/tournaments/statistics', '_blank')}
+            className="btn btn-success"
+            style={{ 
+              padding: '15px 20px',
+              fontSize: '16px',
+              borderRadius: '8px'
+            }}
+          >
+            🔍 System Reports
+          </button>
+        </div>
+      </div>
+
+      {/* Recent Activity */}
+      {recentResults.length > 0 && (
+        <div className="card">
+          <h3 style={{ marginBottom: '20px' }}>🕒 Recent Activity</h3>
+          <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+            {recentResults.map((result, index) => (
+              <div key={index} style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                padding: '12px 0',
+                borderBottom: index < recentResults.length - 1 ? '1px solid #eee' : 'none'
+              }}>
+                <div>
+                  <strong>{result.username}</strong> completed <em>{result.tournamentName}</em>
+                </div>
+                <div style={{ 
+                  padding: '4px 12px',
+                  borderRadius: '20px',
+                  backgroundColor: result.percentage >= 70 ? '#d4edda' : '#f8d7da',
+                  color: result.percentage >= 70 ? '#155724' : '#721c24',
+                  fontSize: '14px',
+                  fontWeight: 'bold'
+                }}>
+                  {result.percentage}%
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderTournamentsTab = () => (
+    <div>
+      <div style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
