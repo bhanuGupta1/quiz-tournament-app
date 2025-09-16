@@ -66,3 +66,72 @@ const PopularTournaments = () => {
       </div>
 
       {/* Navigation Tabs */}
+      <div style={{ marginBottom: '30px' }}>
+        <div style={{ 
+          display: 'flex', 
+          gap: '10px', 
+          borderBottom: '2px solid #dee2e6',
+          paddingBottom: '10px'
+        }}>
+          <button
+            onClick={() => setActiveTab('popular')}
+            style={{
+              padding: '10px 20px',
+              border: 'none',
+              background: activeTab === 'popular' ? '#007bff' : 'transparent',
+              color: activeTab === 'popular' ? 'white' : '#007bff',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontWeight: 'bold'
+            }}
+          >
+            🏆 Most Popular ({popularTournaments.length})
+          </button>
+          
+          {user?.role === 'PLAYER' && (
+            <button
+              onClick={() => setActiveTab('liked')}
+              style={{
+                padding: '10px 20px',
+                border: 'none',
+                background: activeTab === 'liked' ? '#007bff' : 'transparent',
+                color: activeTab === 'liked' ? 'white' : '#007bff',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontWeight: 'bold'
+              }}
+            >
+              ❤️ My Liked ({myLikedTournaments.length})
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Error Display */}
+      {error && (
+        <div style={{ 
+          background: '#f8d7da', 
+          color: '#721c24', 
+          padding: '12px', 
+          borderRadius: '4px', 
+          marginBottom: '20px' 
+        }}>
+          {error}
+          <button 
+            onClick={fetchData}
+            style={{ 
+              marginLeft: '10px', 
+              padding: '4px 8px', 
+              background: '#721c24', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '3px',
+              cursor: 'pointer'
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Content */}
