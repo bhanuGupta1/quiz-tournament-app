@@ -400,3 +400,84 @@ const ProfessionalAdminDashboard = () => {
                   <span style={{ fontWeight: 'bold', color: '#dc3545' }}>
                     {tournament.likeCount || 0} likes
                   </span>
+                  <span style={{ fontSize: '12px', color: '#6c757d', marginLeft: 'auto' }}>
+                    from players
+                  </span>
+                </div>
+
+                {/* Action Buttons */}
+                <div style={{ 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(2, 1fr)', 
+                  gap: '8px' 
+                }}>
+                  <button 
+                    onClick={() => handleViewQuestions(tournament)}
+                    className="btn btn-info"
+                    style={{ 
+                      fontSize: '12px',
+                      padding: '8px',
+                      backgroundColor: '#17a2b8'
+                    }}
+                  >
+                    📝 Questions
+                  </button>
+                  
+                  <button 
+                    onClick={() => handleViewAnswers(tournament)}
+                    className="btn btn-success"
+                    style={{ 
+                      fontSize: '12px',
+                      padding: '8px'
+                    }}
+                  >
+                    📊 Answers
+                  </button>
+                  
+                  <Link 
+                    to={`/enhanced-scores/${tournament.id}`}
+                    className="btn btn-primary"
+                    style={{ 
+                      fontSize: '12px',
+                      padding: '8px',
+                      textAlign: 'center',
+                      textDecoration: 'none'
+                    }}
+                  >
+                    🏆 Leaderboard
+                  </Link>
+                  
+                  <button 
+                    onClick={() => handleEditTournament(tournament)}
+                    className="btn btn-warning"
+                    style={{ 
+                      fontSize: '12px',
+                      padding: '8px'
+                    }}
+                  >
+                    ✏️ Edit
+                  </button>
+                </div>
+
+                {/* Danger Zone */}
+                <div style={{ 
+                  marginTop: '15px',
+                  paddingTop: '15px',
+                  borderTop: '1px solid #dee2e6'
+                }}>
+                  <button 
+                    onClick={() => handleDeleteTournament(tournament.id)}
+                    className="btn"
+                    style={{ 
+                      width: '100%',
+                      fontSize: '12px',
+                      padding: '8px',
+                      backgroundColor: '#dc3545',
+                      color: 'white',
+                      border: 'none'
+                    }}
+                  >
+                    🗑️ Delete Tournament
+                  </button>
+                </div>
+              </div>
