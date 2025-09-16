@@ -36,21 +36,35 @@ const Dashboard = () => {
 
   const fetchQuizzes = async () => {
     try {
-      let response;
-      
       if (user.role === 'ADMIN') {
         // Admins can see all tournaments
-        response = await api.get('/api/tournaments');
+        const response = await api.get('/api/tournaments');
         console.log('Admin tournaments response:', response.data);
         setQuizzes(response.data.tournaments || []);
       } else if (user.role === 'PLAYER') {
-        // Players see available tournaments
-        response = await api.get('/api/participation/available-tournaments');
-        console.log('Player available tournaments response:', response.data);
-        setQuizzes(response.data.tournaments || []);
+        // Players see ALL tournaments from all categories
+        const [ongoingRes, upcomingRes, pastRes] = await Promise.all([
+          api.get('/api/tournaments/status/ongoing'),
+          api.get('/api/tournaments/status/upcoming'),
+          api.get('/api/tournaments/status/past')
+        ]);
+
+        console.log('Ongoing tournaments:', ongoingRes.data.tournaments);
+        console.log('Upcoming tournaments:', upcomingRes.data.tournaments);
+        console.log('Past tournaments:', pastRes.data.tournaments);
+
+        // Combine all tournaments
+        const allTournaments = [
+          ...(ongoingRes.data.tournaments || []),
+          ...(upcomingRes.data.tournaments || []),
+          ...(pastRes.data.tournaments || [])
+        ];
+
+        console.log('All tournaments combined:', allTournaments);
+        setQuizzes(allTournaments);
       } else {
         // Fallback: try to get tournaments by status
-        response = await api.get('/api/tournaments/status/ongoing');
+        const response = await api.get('/api/tournaments/status/ongoing');
         console.log('Fallback tournaments response:', response.data);
         setQuizzes(response.data.tournaments || []);
       }
@@ -59,29 +73,7 @@ const Dashboard = () => {
       setError('');
     } catch (error) {
       console.error('Primary tournament fetch failed:', error);
-      
-      // If the specific endpoint fails, try a fallback
-      try {
-        const fallbackResponse = await api.get('/api/tournaments/status/ongoing');
-        setQuizzes(fallbackResponse.data.tournaments || []);
-        setError(''); // Clear error if fallback works
-      } catch (fallbackError) {
-        console.error('Fallback tournament fetch failed:', fallbackError);
-        
-        // Try one more fallback for admins
-        if (user.role === 'ADMIN') {
-          try {
-            const adminFallback = await api.get('/api/tournaments/statistics');
-            if (adminFallback.data.success) {
-              setError('Tournaments service is running but no tournaments found. Create your first tournament!');
-            }
-          } catch (adminError) {
-            setError('Unable to connect to tournament service. Please check if the backend is running.');
-          }
-        } else {
-          setError('No tournaments available at the moment. Please check back later.');
-        }
-      }
+      setError('Failed to load tournaments. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -89,11 +81,35 @@ const Dashboard = () => {
 
   const fetchCompletedTournaments = async () => {
     try {
-      // Get user's quiz results to see which tournaments they've completed
-      const response = await api.get('/api/participation/my-results');
-      if (response.data.success) {
-        setCompletedTournaments(response.data.results || []);
+      // Try multiple endpoints to get user's completed tournaments
+      let completedResults = [];
+      
+      // First try the quiz history endpoint
+      try {
+        const historyResponse = await api.get('/api/participation/my-quiz-history');
+        if (historyResponse.data.success) {
+          completedResults = historyResponse.data.quizHistory || [];
+          console.log('Completed tournaments from history:', completedResults);
+        }
+      } catch (historyError) {
+        console.log('Quiz history endpoint failed:', historyError.message);
       }
+
+      // If that fails, try the my-tournaments endpoint
+      if (completedResults.length === 0) {
+        try {
+          const tournamentsResponse = await api.get('/api/participation/my-tournaments');
+          if (tournamentsResponse.data.success) {
+            completedResults = tournamentsResponse.data.tournaments || [];
+            console.log('Completed tournaments from my-tournaments:', completedResults);
+          }
+        } catch (tournamentsError) {
+          console.log('My-tournaments endpoint failed:', tournamentsError.message);
+        }
+      }
+
+      setCompletedTournaments(completedResults);
+      console.log('Final completed tournaments set:', completedResults);
     } catch (error) {
       console.log('Could not fetch completed tournaments:', error.message);
       // Don't show error for this, it's optional functionality
