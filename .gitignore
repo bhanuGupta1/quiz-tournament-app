@@ -161,28 +161,6 @@ start-dev.bat
 
 # Database files
 *.db
-*.mv.db
-*.trace.db
-
-# Frontend specific
-frontend/node_modules/
-frontend/build/
-frontend/dist/
-frontend/.eslintcache
-
-# Docker
-.docker/
-
-# Logs
-logs/
-*.log
-
-# Security
-*.pem
-*.key
-*.crt
-
-# Backup files
-*.bak
-*.backup
-*.tmp
+*.sqlite
+*.sqlite3
+data/
