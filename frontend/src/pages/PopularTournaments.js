@@ -204,3 +204,71 @@ const PopularTournaments = () => {
             <h3>❤️ Your Liked Tournaments</h3>
             <p style={{ color: '#6c757d' }}>
               Tournaments you've liked, sorted by most recent
+            </p>
+          </div>
+
+          {myLikedTournaments.length > 0 ? (
+            <div className="quiz-grid">
+              {myLikedTournaments.map((tournamentData) => (
+                <div key={tournamentData.tournamentId} className="quiz-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
+                    <h3 style={{ margin: 0, flex: 1 }}>{tournamentData.tournamentName}</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ fontSize: '16px' }}>❤️</span>
+                      <span style={{ fontWeight: 'bold', color: '#dc3545' }}>
+                        {tournamentData.totalLikes}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <p>{tournamentData.category} • {tournamentData.difficulty}</p>
+                  
+                  <div className="quiz-meta">
+                    <span>Status: {tournamentData.status}</span>
+                    <span>Liked: {new Date(tournamentData.likedAt).toLocaleDateString()}</span>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
+                    <Link 
+                      to={`/tournament/${tournamentData.tournamentId}`} 
+                      className="btn btn-secondary"
+                      style={{ flex: 1 }}
+                    >
+                      View Details
+                    </Link>
+                    {tournamentData.status === 'ONGOING' && (
+                      <Link 
+                        to={`/tournament/${tournamentData.tournamentId}/quiz`} 
+                        className="btn btn-primary"
+                        style={{ flex: 1 }}
+                      >
+                        Start Quiz
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="card" style={{ textAlign: 'center', padding: '40px' }}>
+              <h4>No liked tournaments yet</h4>
+              <p>Complete some tournaments and like your favorites!</p>
+              <Link to="/dashboard" className="btn btn-primary">
+                Browse Tournaments
+              </Link>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Back to Dashboard */}
+      <div style={{ textAlign: 'center', marginTop: '40px' }}>
+        <Link to="/dashboard" className="btn btn-secondary">
+          ← Back to Dashboard
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+export default PopularTournaments;
