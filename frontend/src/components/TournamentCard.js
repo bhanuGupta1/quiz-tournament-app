@@ -159,3 +159,84 @@ const TournamentCard = ({
             {likeLoading ? '⏳' : (liked ? '❤️' : '🤍')} {likeCount}
           </button>
           
+          {!likeEligible && (
+            <span style={{ fontSize: '12px', color: '#6c757d', fontStyle: 'italic' }}>
+              Complete to like
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Admin Like Count Display */}
+      {user?.role === 'ADMIN' && (
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '10px', 
+          marginBottom: '15px',
+          padding: '8px',
+          backgroundColor: '#e9ecef',
+          borderRadius: '4px'
+        }}>
+          <span style={{ fontSize: '16px' }}>❤️</span>
+          <span style={{ fontWeight: 'bold', color: '#dc3545' }}>
+            {likeCount} likes
+          </span>
+          <span style={{ fontSize: '12px', color: '#6c757d', marginLeft: 'auto' }}>
+            from players
+          </span>
+        </div>
+      )}
+
+      {/* Action Buttons */}
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <Link 
+          to={`/tournament/${tournament.id}`} 
+          className="btn btn-secondary"
+          style={{ flex: 1, minWidth: '100px' }}
+        >
+          View Details
+        </Link>
+        
+        {user?.role === 'PLAYER' && tournament.status === 'ONGOING' && (
+          <Link 
+            to={`/tournament/${tournament.id}/quiz`} 
+            className="btn btn-primary"
+            style={{ flex: 1, minWidth: '100px' }}
+          >
+            Start Tournament
+          </Link>
+        )}
+        
+        {user?.role === 'PLAYER' && isCompleted && onViewMyAnswers && (
+          <button 
+            onClick={() => onViewMyAnswers(tournament)}
+            className="btn btn-info"
+            style={{ 
+              flex: 1, 
+              minWidth: '100px',
+              backgroundColor: '#17a2b8',
+              color: 'white',
+              border: 'none'
+            }}
+            title="Review your answers for this tournament"
+          >
+            My Answers
+          </button>
+        )}
+        
+        {user?.role === 'ADMIN' && (
+          <Link 
+            to={`/leaderboard/${tournament.id}`} 
+            className="btn btn-primary"
+            style={{ flex: 1, minWidth: '100px' }}
+          >
+            Leaderboard
+          </Link>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default TournamentCard;
