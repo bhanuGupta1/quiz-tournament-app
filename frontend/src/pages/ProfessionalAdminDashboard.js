@@ -159,3 +159,83 @@ const ProfessionalAdminDashboard = () => {
           <div style={{ 
             display: 'grid', 
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+            gap: '20px' 
+          }}>
+            <div style={{ 
+              textAlign: 'center', 
+              padding: '25px', 
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              color: 'white',
+              borderRadius: '12px',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
+                {statistics.totalTournaments || 0}
+              </div>
+              <div style={{ fontSize: '14px', opacity: 0.9 }}>Total Tournaments</div>
+            </div>
+            
+            <div style={{ 
+              textAlign: 'center', 
+              padding: '25px', 
+              background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+              color: 'white',
+              borderRadius: '12px',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
+                {statistics.ongoingCount || 0}
+              </div>
+              <div style={{ fontSize: '14px', opacity: 0.9 }}>Active Now</div>
+            </div>
+            
+            <div style={{ 
+              textAlign: 'center', 
+              padding: '25px', 
+              background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+              color: 'white',
+              borderRadius: '12px',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
+                {statistics.upcomingCount || 0}
+              </div>
+              <div style={{ fontSize: '14px', opacity: 0.9 }}>Upcoming</div>
+            </div>
+            
+            <div style={{ 
+              textAlign: 'center', 
+              padding: '25px', 
+              background: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+              color: 'white',
+              borderRadius: '12px',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.1)'
+            }}>
+              <div style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
+                {statistics.pastCount || 0}
+              </div>
+              <div style={{ fontSize: '14px', opacity: 0.9 }}>Completed</div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Actions */}
+      <div className="card" style={{ marginBottom: '30px' }}>
+        <h3 style={{ marginBottom: '20px' }}>⚡ Quick Actions</h3>
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+          gap: '15px' 
+        }}>
+          <button 
+            onClick={() => setShowCreateModal(true)}
+            className="btn btn-primary"
+            style={{ 
+              padding: '15px 20px',
+              fontSize: '16px',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              border: 'none',
+              borderRadius: '8px'
+            }}
+          >
