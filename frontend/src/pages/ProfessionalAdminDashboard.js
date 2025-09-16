@@ -320,3 +320,83 @@ const ProfessionalAdminDashboard = () => {
       <div style={{ 
         display: 'flex', 
         justifyContent: 'space-between', 
+        alignItems: 'center', 
+        marginBottom: '20px' 
+      }}>
+        <h3>🎯 Tournament Management ({tournaments.length})</h3>
+        <button 
+          onClick={() => setShowCreateModal(true)}
+          className="btn btn-primary"
+          style={{ borderRadius: '8px' }}
+        >
+          ➕ Create New Tournament
+        </button>
+      </div>
+
+      {tournaments.length > 0 ? (
+        <div style={{ 
+          display: 'grid', 
+          gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', 
+          gap: '20px' 
+        }}>
+          {tournaments.map((tournament) => (
+            <div key={tournament.id} className="card" style={{ 
+              border: '1px solid #dee2e6',
+              borderRadius: '12px',
+              overflow: 'hidden',
+              boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
+            }}>
+              {/* Tournament Header */}
+              <div style={{ 
+                background: tournament.status === 'ONGOING' ? '#28a745' : 
+                           tournament.status === 'UPCOMING' ? '#ffc107' : '#6c757d',
+                color: 'white',
+                padding: '15px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <h4 style={{ margin: 0 }}>{tournament.name}</h4>
+                <span style={{ 
+                  padding: '4px 8px',
+                  backgroundColor: 'rgba(255,255,255,0.2)',
+                  borderRadius: '4px',
+                  fontSize: '12px'
+                }}>
+                  {tournament.status}
+                </span>
+              </div>
+
+              {/* Tournament Details */}
+              <div style={{ padding: '15px' }}>
+                <div style={{ marginBottom: '10px' }}>
+                  <strong>Category:</strong> {tournament.category}<br/>
+                  <strong>Difficulty:</strong> {tournament.difficulty}<br/>
+                  <strong>Min Score:</strong> {tournament.minPassingScore}%
+                </div>
+                
+                <div style={{ 
+                  display: 'flex', 
+                  justifyContent: 'space-between',
+                  fontSize: '14px',
+                  color: '#6c757d',
+                  marginBottom: '15px'
+                }}>
+                  <span>Start: {new Date(tournament.startDate).toLocaleDateString()}</span>
+                  <span>End: {new Date(tournament.endDate).toLocaleDateString()}</span>
+                </div>
+
+                {/* Like Count */}
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '10px',
+                  marginBottom: '15px',
+                  padding: '8px',
+                  backgroundColor: '#f8f9fa',
+                  borderRadius: '6px'
+                }}>
+                  <span style={{ fontSize: '16px' }}>❤️</span>
+                  <span style={{ fontWeight: 'bold', color: '#dc3545' }}>
+                    {tournament.likeCount || 0} likes
+                  </span>
