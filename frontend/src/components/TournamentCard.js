@@ -79,3 +79,83 @@ const TournamentCard = ({
       case 'ongoing': return '#28a745';
       case 'upcoming': return '#ffc107';
       case 'past': return '#6c757d';
+      default: return '#007bff';
+    }
+  };
+
+  const getStatusText = (status) => {
+    return status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown';
+  };
+
+  return (
+    <div className="quiz-card">
+      {/* Tournament Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
+        <h3 style={{ margin: 0, flex: 1 }}>{tournament.name || tournament.title}</h3>
+        <span 
+          style={{ 
+            padding: '4px 8px', 
+            borderRadius: '4px', 
+            fontSize: '12px', 
+            fontWeight: 'bold',
+            color: 'white',
+            backgroundColor: getStatusColor(tournament.status)
+          }}
+        >
+          {getStatusText(tournament.status)}
+        </span>
+      </div>
+      
+      {/* Tournament Description */}
+      <p>{tournament.description || `${tournament.category} tournament`}</p>
+      
+      {/* Tournament Meta Information */}
+      <div className="quiz-meta">
+        <span>{tournament.questionCount || 'Multiple'} questions</span>
+        <span>{tournament.difficulty ? tournament.difficulty.charAt(0).toUpperCase() + tournament.difficulty.slice(1) : 'Unknown'}</span>
+      </div>
+      <div className="quiz-meta">
+        <span>Category: {tournament.category}</span>
+        <span>Min Score: {tournament.minPassingScore || 70}%</span>
+      </div>
+      <div className="quiz-meta">
+        <span>Start: {tournament.startDate ? new Date(tournament.startDate).toLocaleDateString() : 'TBD'}</span>
+        <span>End: {tournament.endDate ? new Date(tournament.endDate).toLocaleDateString() : 'TBD'}</span>
+      </div>
+
+      {/* Like Section - Only for Players */}
+      {user?.role === 'PLAYER' && showLikeButton && (
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '10px', 
+          marginBottom: '15px',
+          padding: '8px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '4px'
+        }}>
+          <button
+            onClick={handleLikeToggle}
+            disabled={likeLoading || !likeEligible}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: (likeLoading || !likeEligible) ? 'not-allowed' : 'pointer',
+              fontSize: '18px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '5px',
+              color: liked ? '#dc3545' : '#6c757d',
+              opacity: (likeLoading || !likeEligible) ? 0.6 : 1
+            }}
+            title={
+              !likeEligible 
+                ? 'Complete this tournament to like it' 
+                : liked 
+                  ? 'Unlike this tournament' 
+                  : 'Like this tournament'
+            }
+          >
+            {likeLoading ? '⏳' : (liked ? '❤️' : '🤍')} {likeCount}
+          </button>
+          
