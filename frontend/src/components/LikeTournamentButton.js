@@ -66,3 +66,72 @@ const LikeTournamentButton = ({
   };
 
   // Don't render for non-players
+  if (user?.role !== 'PLAYER') {
+    return null;
+  }
+
+  const getSizeStyles = () => {
+    switch (size) {
+      case 'small':
+        return { fontSize: '14px', padding: '4px 8px' };
+      case 'large':
+        return { fontSize: '20px', padding: '12px 16px' };
+      default:
+        return { fontSize: '16px', padding: '8px 12px' };
+    }
+  };
+
+  const buttonStyles = {
+    background: 'none',
+    border: '1px solid #dee2e6',
+    borderRadius: '4px',
+    cursor: (loading || !eligible) ? 'not-allowed' : 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5px',
+    color: liked ? '#dc3545' : '#6c757d',
+    opacity: (loading || !eligible) ? 0.6 : 1,
+    transition: 'all 0.2s ease',
+    ...getSizeStyles(),
+    ...style
+  };
+
+  return (
+    <button
+      onClick={handleToggleLike}
+      disabled={loading || !eligible}
+      className={className}
+      style={buttonStyles}
+      title={
+        !eligible 
+          ? 'Complete this tournament to like it' 
+          : liked 
+            ? 'Unlike this tournament' 
+            : 'Like this tournament'
+      }
+      onMouseEnter={(e) => {
+        if (eligible && !loading) {
+          e.target.style.backgroundColor = '#f8f9fa';
+          e.target.style.borderColor = '#adb5bd';
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (eligible && !loading) {
+          e.target.style.backgroundColor = 'transparent';
+          e.target.style.borderColor = '#dee2e6';
+        }
+      }}
+    >
+      {loading ? (
+        <>⏳ {showCount && likeCount}</>
+      ) : (
+        <>
+          {liked ? '❤️' : '🤍'} 
+          {showCount && <span>{likeCount}</span>}
+        </>
+      )}
+    </button>
+  );
+};
+
+export default LikeTournamentButton;
