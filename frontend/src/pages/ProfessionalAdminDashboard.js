@@ -642,3 +642,83 @@ const ProfessionalAdminDashboard = () => {
         marginBottom: '30px',
         borderBottom: '2px solid #dee2e6',
         paddingBottom: '0'
+      }}>
+        {[
+          { id: 'overview', label: '📊 Overview', icon: '📊' },
+          { id: 'tournaments', label: '🎯 Tournaments', icon: '🎯' },
+          { id: 'analytics', label: '📈 Analytics', icon: '📈' }
+        ].map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            style={{
+              padding: '15px 25px',
+              border: 'none',
+              background: activeTab === tab.id ? '#007bff' : 'transparent',
+              color: activeTab === tab.id ? 'white' : '#007bff',
+              borderRadius: '8px 8px 0 0',
+              cursor: 'pointer',
+              fontSize: '16px',
+              fontWeight: 'bold',
+              transition: 'all 0.3s ease'
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'overview' && renderOverviewTab()}
+      {activeTab === 'tournaments' && renderTournamentsTab()}
+      {activeTab === 'analytics' && renderAnalyticsTab()}
+
+      {/* Modals */}
+      <TournamentModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSuccess={handleModalSuccess}
+        mode="create"
+      />
+
+      <TournamentModal
+        isOpen={showEditModal}
+        onClose={() => {
+          setShowEditModal(false);
+          setSelectedTournament(null);
+        }}
+        onSuccess={handleModalSuccess}
+        mode="edit"
+        tournament={selectedTournament}
+      />
+
+      <TournamentQuestionsModal
+        isOpen={showQuestionsModal}
+        onClose={() => {
+          setShowQuestionsModal(false);
+          setSelectedTournament(null);
+        }}
+        tournament={selectedTournament}
+      />
+
+      <DetailedAnswersModal
+        isOpen={showAnswersModal}
+        onClose={() => {
+          setShowAnswersModal(false);
+          setSelectedTournament(null);
+        }}
+        tournament={selectedTournament}
+      />
+
+      {/* CSS for animations */}
+      <style jsx>{`
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default ProfessionalAdminDashboard;
