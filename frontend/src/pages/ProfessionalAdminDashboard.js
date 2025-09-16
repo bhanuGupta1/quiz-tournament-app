@@ -481,3 +481,83 @@ const ProfessionalAdminDashboard = () => {
                   </button>
                 </div>
               </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="card" style={{ textAlign: 'center', padding: '60px' }}>
+          <div style={{ fontSize: '4rem', marginBottom: '20px' }}>🎯</div>
+          <h3>No Tournaments Created Yet</h3>
+          <p style={{ color: '#6c757d', marginBottom: '30px' }}>
+            Create your first tournament to get started with the quiz platform.
+          </p>
+          <button 
+            onClick={() => setShowCreateModal(true)}
+            className="btn btn-primary"
+            style={{ 
+              padding: '15px 30px',
+              fontSize: '16px',
+              borderRadius: '8px'
+            }}
+          >
+            🎯 Create First Tournament
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const renderAnalyticsTab = () => (
+    <div>
+      <h3 style={{ marginBottom: '20px' }}>📈 Analytics & Insights</h3>
+      
+      {/* Popular Tournaments */}
+      {popularTournaments.length > 0 && (
+        <div className="card" style={{ marginBottom: '30px' }}>
+          <h4>🏆 Most Popular Tournaments</h4>
+          <div style={{ marginTop: '15px' }}>
+            {popularTournaments.map((tournament, index) => (
+              <div key={tournament.tournamentId} style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                padding: '12px 0',
+                borderBottom: index < popularTournaments.length - 1 ? '1px solid #eee' : 'none'
+              }}>
+                <div>
+                  <strong>#{index + 1} {tournament.tournamentName}</strong>
+                  <div style={{ fontSize: '14px', color: '#6c757d' }}>
+                    {tournament.category} • {tournament.difficulty}
+                  </div>
+                </div>
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '5px',
+                  color: '#dc3545',
+                  fontWeight: 'bold'
+                }}>
+                  ❤️ {tournament.likeCount}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* System Statistics */}
+      {statistics && (
+        <div className="card">
+          <h4>📊 Detailed Statistics</h4>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+            gap: '15px',
+            marginTop: '15px'
+          }}>
+            <div style={{ textAlign: 'center', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#007bff' }}>
+                {((statistics.ongoingCount / (statistics.totalTournaments || 1)) * 100).toFixed(1)}%
+              </div>
+              <div style={{ fontSize: '14px', color: '#6c757d' }}>Active Rate</div>
+            </div>
