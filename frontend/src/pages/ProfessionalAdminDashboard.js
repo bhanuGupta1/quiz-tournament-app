@@ -561,3 +561,84 @@ const ProfessionalAdminDashboard = () => {
               </div>
               <div style={{ fontSize: '14px', color: '#6c757d' }}>Active Rate</div>
             </div>
+            
+            <div style={{ textAlign: 'center', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#28a745' }}>
+                {statistics.totalParticipants || 0}
+              </div>
+              <div style={{ fontSize: '14px', color: '#6c757d' }}>Total Players</div>
+            </div>
+            
+            <div style={{ textAlign: 'center', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#ffc107' }}>
+                {statistics.averageScore ? `${statistics.averageScore.toFixed(1)}%` : 'N/A'}
+              </div>
+              <div style={{ fontSize: '14px', color: '#6c757d' }}>Avg Score</div>
+            </div>
+            
+            <div style={{ textAlign: 'center', padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#dc3545' }}>
+                {statistics.totalLikes || 0}
+              </div>
+              <div style={{ fontSize: '14px', color: '#6c757d' }}>Total Likes</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="container" style={{ maxWidth: '1400px' }}>
+      {/* Header */}
+      <div style={{ 
+        marginBottom: '30px',
+        padding: '30px',
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        borderRadius: '15px',
+        color: 'white',
+        textAlign: 'center'
+      }}>
+        <h1 style={{ margin: 0, fontSize: '2.5rem', fontWeight: 'bold' }}>
+          🎯 Admin Control Center
+        </h1>
+        <p style={{ margin: '10px 0 0 0', fontSize: '1.2rem', opacity: 0.9 }}>
+          Professional Tournament Management Dashboard
+        </p>
+      </div>
+
+      {/* Error Display */}
+      {error && (
+        <div style={{ 
+          background: '#f8d7da', 
+          color: '#721c24', 
+          padding: '15px', 
+          borderRadius: '8px', 
+          marginBottom: '20px',
+          border: '1px solid #f5c6cb'
+        }}>
+          <strong>⚠️ Error:</strong> {error}
+          <button 
+            onClick={fetchAllData}
+            style={{ 
+              marginLeft: '15px', 
+              padding: '5px 10px', 
+              background: '#721c24', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '4px',
+              cursor: 'pointer'
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Navigation Tabs */}
+      <div style={{ 
+        display: 'flex', 
+        gap: '5px', 
+        marginBottom: '30px',
+        borderBottom: '2px solid #dee2e6',
+        paddingBottom: '0'
