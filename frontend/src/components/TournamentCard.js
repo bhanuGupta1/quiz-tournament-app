@@ -167,11 +167,29 @@ const TournamentCard = ({
             {likeLoading ? '⏳' : (liked ? '❤️' : '🤍')} {likeCount}
           </button>
           
-          {!likeEligible && (
-            <span style={{ fontSize: '12px', color: '#6c757d', fontStyle: 'italic' }}>
-              Complete to like
-            </span>
-          )}
+          <span style={{ fontSize: '12px', color: '#28a745', fontStyle: 'italic' }}>
+            You completed this tournament!
+          </span>
+        </div>
+      )}
+
+      {/* Show like count for non-completed tournaments (read-only) */}
+      {user?.role === 'PLAYER' && showLikeButton && !isCompleted && likeCount > 0 && (
+        <div style={{ 
+          display: 'flex', 
+          alignItems: 'center', 
+          gap: '10px', 
+          marginBottom: '15px',
+          padding: '8px',
+          backgroundColor: '#f8f9fa',
+          borderRadius: '4px'
+        }}>
+          <span style={{ fontSize: '16px', color: '#6c757d' }}>
+            🤍 {likeCount} {likeCount === 1 ? 'like' : 'likes'}
+          </span>
+          <span style={{ fontSize: '12px', color: '#6c757d', fontStyle: 'italic' }}>
+            Complete to like this tournament
+          </span>
         </div>
       )}
 
@@ -206,7 +224,7 @@ const TournamentCard = ({
           View Details
         </Link>
         
-        {user?.role === 'PLAYER' && tournament.status === 'ONGOING' && (
+        {user?.role === 'PLAYER' && !isCompleted && (
           <Link 
             to={`/tournament/${tournament.id}/quiz`} 
             className="btn btn-primary"
@@ -214,6 +232,24 @@ const TournamentCard = ({
           >
             Start Tournament
           </Link>
+        )}
+        
+        {user?.role === 'PLAYER' && isCompleted && (
+          <button 
+            className="btn"
+            style={{ 
+              flex: 1, 
+              minWidth: '100px',
+              backgroundColor: '#6c757d',
+              color: 'white',
+              border: 'none',
+              cursor: 'not-allowed'
+            }}
+            disabled
+            title="You have already completed this tournament"
+          >
+            ✅ Completed
+          </button>
         )}
         
         {user?.role === 'PLAYER' && isCompleted && onViewMyAnswers && (
