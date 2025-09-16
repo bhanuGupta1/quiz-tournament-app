@@ -122,7 +122,14 @@ const Dashboard = () => {
   };
 
   const isCompletedTournament = (tournamentId) => {
-    return completedTournaments.some(result => result.tournament?.id === tournamentId);
+    const isCompleted = completedTournaments.some(result => {
+      // Handle different response formats
+      const resultTournamentId = result.tournament?.id || result.tournamentId || result.id;
+      return resultTournamentId === tournamentId;
+    });
+    
+    console.log(`Tournament ${tournamentId} completion status:`, isCompleted);
+    return isCompleted;
   };
 
   if (loading) {
@@ -214,6 +221,20 @@ const Dashboard = () => {
             >
               Check Ongoing
             </button>
+            <button 
+              onClick={async () => {
+                try {
+                  await fetchCompletedTournaments();
+                  alert(`✅ Refreshed! Completed: ${completedTournaments.length} tournaments`);
+                } catch (err) {
+                  alert(`Error: ${err.message}`);
+                }
+              }}
+              className="btn btn-success"
+              style={{ backgroundColor: '#28a745', color: 'white', fontSize: '12px', padding: '6px 12px' }}
+            >
+              Refresh Completed
+            </button>
           </div>
         </div>
       )}
@@ -266,21 +287,37 @@ const Dashboard = () => {
       {/* Tournament Sections for Players */}
       {user?.role === 'PLAYER' ? (
         <div>
-          {/* Available Tournaments */}
-          {quizzes.filter(tournament => !isCompletedTournament(tournament.id)).length > 0 && (
+          {/* Debug Info */}
+          {process.env.NODE_ENV === 'development' && (
+            <div style={{ 
+              background: '#f8f9fa', 
+              padding: '10px', 
+              borderRadius: '4px', 
+              marginBottom: '20px',
+              fontSize: '12px'
+            }}>
+              <strong>Debug Info:</strong><br/>
+              Total tournaments: {quizzes.length}<br/>
+              Completed tournaments: {completedTournaments.length}<br/>
+              Completed IDs: {completedTournaments.map(t => t.tournament?.id || t.tournamentId || t.id).join(', ')}
+            </div>
+          )}
+
+          {/* Ongoing Tournaments */}
+          {quizzes.filter(tournament => tournament.status === 'ONGOING').length > 0 && (
             <div style={{ marginBottom: '40px' }}>
-              <h3 style={{ color: '#007bff', marginBottom: '20px' }}>
-                🎯 Available Tournaments ({quizzes.filter(tournament => !isCompletedTournament(tournament.id)).length})
+              <h3 style={{ color: '#28a745', marginBottom: '20px' }}>
+                🟢 Ongoing Tournaments ({quizzes.filter(tournament => tournament.status === 'ONGOING').length})
               </h3>
               <div className="quiz-grid">
                 {quizzes
-                  .filter(tournament => !isCompletedTournament(tournament.id))
+                  .filter(tournament => tournament.status === 'ONGOING')
                   .map((tournament) => (
                     <TournamentCard
                       key={tournament.id}
                       tournament={tournament}
                       onViewMyAnswers={handleViewMyAnswers}
-                      isCompleted={false}
+                      isCompleted={isCompletedTournament(tournament.id)}
                       showLikeButton={true}
                     />
                   ))}
@@ -288,15 +325,15 @@ const Dashboard = () => {
             </div>
           )}
 
-          {/* Completed Tournaments */}
-          {quizzes.filter(tournament => isCompletedTournament(tournament.id)).length > 0 && (
+          {/* Upcoming Tournaments */}
+          {quizzes.filter(tournament => tournament.status === 'UPCOMING').length > 0 && (
             <div style={{ marginBottom: '40px' }}>
-              <h3 style={{ color: '#28a745', marginBottom: '20px' }}>
-                ✅ Completed Tournaments ({quizzes.filter(tournament => isCompletedTournament(tournament.id)).length})
+              <h3 style={{ color: '#ffc107', marginBottom: '20px' }}>
+                🟡 Upcoming Tournaments ({quizzes.filter(tournament => tournament.status === 'UPCOMING').length})
               </h3>
               <div className="quiz-grid">
                 {quizzes
-                  .filter(tournament => isCompletedTournament(tournament.id))
+                  .filter(tournament => tournament.status === 'UPCOMING')
                   .map((tournament) => (
                     <TournamentCard
                       key={tournament.id}
