@@ -339,10 +339,63 @@ const Dashboard = () => {
                       key={tournament.id}
                       tournament={tournament}
                       onViewMyAnswers={handleViewMyAnswers}
-                      isCompleted={true}
+                      isCompleted={isCompletedTournament(tournament.id)}
                       showLikeButton={true}
                     />
                   ))}
+              </div>
+            </div>
+          )}
+
+          {/* Past Tournaments */}
+          {quizzes.filter(tournament => tournament.status === 'PAST').length > 0 && (
+            <div style={{ marginBottom: '40px' }}>
+              <h3 style={{ color: '#6c757d', marginBottom: '20px' }}>
+                🔴 Past Tournaments ({quizzes.filter(tournament => tournament.status === 'PAST').length})
+              </h3>
+              <div className="quiz-grid">
+                {quizzes
+                  .filter(tournament => tournament.status === 'PAST')
+                  .map((tournament) => (
+                    <TournamentCard
+                      key={tournament.id}
+                      tournament={tournament}
+                      onViewMyAnswers={handleViewMyAnswers}
+                      isCompleted={isCompletedTournament(tournament.id)}
+                      showLikeButton={true}
+                    />
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* Completed Tournaments Section */}
+          {completedTournaments.length > 0 && (
+            <div style={{ marginBottom: '40px' }}>
+              <h3 style={{ color: '#17a2b8', marginBottom: '20px' }}>
+                ✅ My Completed Tournaments ({completedTournaments.length})
+              </h3>
+              <div className="quiz-grid">
+                {completedTournaments.map((result) => {
+                  const tournamentId = result.tournament?.id || result.tournamentId || result.id;
+                  const tournament = quizzes.find(t => t.id === tournamentId) || {
+                    id: tournamentId,
+                    name: result.tournament?.name || result.tournamentName || 'Unknown Tournament',
+                    category: result.tournament?.category || 'Unknown',
+                    difficulty: result.tournament?.difficulty || 'Unknown',
+                    status: 'COMPLETED'
+                  };
+                  
+                  return (
+                    <TournamentCard
+                      key={tournamentId}
+                      tournament={tournament}
+                      onViewMyAnswers={handleViewMyAnswers}
+                      isCompleted={true}
+                      showLikeButton={true}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}
