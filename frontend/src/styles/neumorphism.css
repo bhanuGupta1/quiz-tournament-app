@@ -1695,3 +1695,93 @@
   animation-duration: 23s;
   background: rgba(79, 172, 254, 0.4);
 }
+
+.neumorph-particle:nth-child(8) {
+  left: 85%;
+  animation-duration: 16s;
+  background: rgba(96, 125, 139, 0.4);
+}
+
+@keyframes neumorph-particleFloat {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(90vh) translateX(10px) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(10vh) translateX(-10px) scale(1);
+  }
+  100% {
+    transform: translateY(-10vh) translateX(0) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ==============================================
+   MASCULINE WAVE EFFECTS
+   ============================================== */
+
+.neumorph-waves {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.neumorph-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background: linear-gradient(
+    0deg,
+    rgba(34, 102, 147, 0.05) 0%,
+    rgba(0, 150, 136, 0.03) 50%,
+    transparent 100%
+  );
+  border-radius: 1000px 1000px 0 0;
+  animation: neumorph-waveMove 8s ease-in-out infinite;
+}
+
+.neumorph-wave:nth-child(2) {
+  animation-delay: -2s;
+  opacity: 0.5;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 150, 136, 0.05) 0%,
+    rgba(79, 172, 254, 0.03) 50%,
+    transparent 100%
+  );
+}
+
+.neumorph-wave:nth-child(3) {
+  animation-delay: -4s;
+  opacity: 0.3;
+  background: linear-gradient(
+    0deg,
+    rgba(79, 172, 254, 0.05) 0%,
+    rgba(96, 125, 139, 0.03) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes neumorph-waveMove {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-20px);
+  }
+}
+
+/* ==============================================
+   MASCULINE DASHBOARD & CTA CARDS
