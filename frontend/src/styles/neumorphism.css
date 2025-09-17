@@ -1249,3 +1249,92 @@
 
 /* Sign Out Button */
 .neumorph-signout-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  background: rgba(211, 47, 47, 0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(211, 47, 47, 0.3);
+  border-radius: 8px;
+  color: #d32f2f;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow:
+    6px 6px 12px rgba(211, 47, 47, 0.2),
+    -6px -6px 12px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-signout-btn:hover {
+  background: rgba(211, 47, 47, 0.2);
+  transform: translateY(-2px);
+  box-shadow:
+    8px 8px 16px rgba(211, 47, 47, 0.4),
+    -8px -8px 16px rgba(255, 255, 255, 0.9),
+    0 0 20px rgba(211, 47, 47, 0.3);
+}
+
+.neumorph-signout-glow {
+  position: absolute;
+  inset: 0;
+  background: #d32f2f;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.neumorph-signout-btn:hover .neumorph-signout-glow {
+  opacity: 0.1;
+}
+
+/* ==============================================
+   FAB BUTTON
+   ============================================== */
+.neumorph-fab-button {
+  width: 56px;
+  height: 56px;
+  background: rgba(240, 240, 243, 0.95);
+  backdrop-filter: blur(15px);
+  border: 2px solid rgba(34, 102, 147, 0.3);
+  border-radius: 50%;
+  color: #2266bb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow:
+    8px 8px 16px rgba(163, 177, 198, 0.6),
+    -8px -8px 16px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-fab-button:hover {
+  transform: scale(1.1);
+  box-shadow:
+    12px 12px 24px rgba(163, 177, 198, 0.7),
+    -12px -12px 24px rgba(255, 255, 255, 0.9),
+    0 0 25px rgba(34, 102, 147, 0.4);
+}
+
+.neumorph-fab-glow {
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(45deg, #2266bb, #009688, #2266bb);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.neumorph-fab-button:hover .neumorph-fab-glow {
+  opacity: 0.6;
+}
