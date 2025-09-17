@@ -1282,4 +1282,89 @@ main {
   
   .hero h1 {
     font-size: var(--font-size-3xl);
+  }
+  
+  .features {
+    padding: var(--space-16) 0;
+  }
+  
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  
+  .quiz-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .leaderboard-table {
+    font-size: var(--font-size-sm);
+  }
+  
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: var(--space-3);
+  }
+  
+  .hero h1 {
+    font-size: var(--font-size-2xl);
+  }
+  
+  .hero p {
+    font-size: var(--font-size-base);
+  }
+  
+  .question-card {
+    padding: var(--space-6);
+  }
+  
+  .results {
+    padding: var(--space-8);
+  }
+  
+  .score {
+    font-size: var(--font-size-3xl);
+  }
+}
+
+/* Focus States for Accessibility */
+*:focus {
+  outline: 2px solid var(--primary-500);
+  outline-offset: 2px;
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gray-50: #1f2937;
+    --gray-100: #374151;
+    --gray-200: #4b5563;
+    --gray-800: #f9fafb;
+    --gray-900: #ffffff;
+  }
+  
+  body {
+    background: var(--gray-900);
+    color: var(--gray-100);
+  }
+}
+
+/* Print Styles */
+@media print {
+  .hero {
+    background: none;
+    color: black;
+  }
+  
+  .quiz-card,
+  .question-card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
 }
