@@ -177,3 +177,92 @@
     "SF Pro Display",
     -apple-system,
     sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  position: relative;
+}
+
+/* ELITE: Enhanced Text Shadow with Masculine Quantum Glow */
+.neumorph-text-shadow {
+  text-shadow:
+    2px 2px 8px rgba(0, 0, 0, 0.15),
+    -1px -1px 4px rgba(255, 255, 255, 0.95),
+    0 0 15px rgba(34, 102, 147, 0.2),
+    0 0 30px rgba(34, 102, 147, 0.1);
+}
+
+/* ELITE: Masculine Holographic Text Effect */
+.neumorph-holographic-text {
+  background: linear-gradient(
+    135deg,
+    #2266bb 0%,
+    #009688 25%,
+    #4facfe 50%,
+    #2266bb 75%,
+    #009688 100%
+  );
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: neumorph-holographicFlow 8s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(34, 102, 147, 0.3));
+}
+
+@keyframes neumorph-holographicFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 10px rgba(34, 102, 147, 0.3)) hue-rotate(0deg);
+  }
+  25% {
+    background-position: 50% 0%;
+    filter: drop-shadow(0 0 15px rgba(0, 150, 136, 0.4)) hue-rotate(30deg);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 20px rgba(79, 172, 254, 0.5)) hue-rotate(60deg);
+  }
+  75% {
+    background-position: 50% 100%;
+    filter: drop-shadow(0 0 15px rgba(96, 125, 139, 0.4)) hue-rotate(90deg);
+  }
+}
+
+/* Enhanced Embossed Text with Masculine Quantum Glow */
+.neumorph-embossed {
+  text-shadow:
+    1px 1px 4px rgba(255, 255, 255, 0.95),
+    -1px -1px 3px rgba(0, 0, 0, 0.12),
+    0 0 12px rgba(34, 102, 147, 0.15);
+  color: #555;
+}
+
+/* Enhanced Debossed Text */
+.neumorph-debossed {
+  text-shadow:
+    -1px -1px 4px rgba(255, 255, 255, 0.95),
+    1px 1px 3px rgba(0, 0, 0, 0.12),
+    inset 0 0 8px rgba(34, 102, 147, 0.1);
+  color: #777;
+}
+
+/* ELITE: Enhanced Masculine Gradient Text */
+.neumorph-gradient-text {
+  background: linear-gradient(
+    135deg,
+    #2266bb 0%,
+    #009688 30%,
+    #4facfe 60%,
+    #1565c0 100%
+  );
+  background-size: 400% 400%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: neumorph-gradientFlow 8s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(34, 102, 147, 0.2));
+}
+
+@keyframes neumorph-gradientFlow {
+  0%,
