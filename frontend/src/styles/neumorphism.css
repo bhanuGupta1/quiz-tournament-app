@@ -2053,3 +2053,92 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
+
+/* ==============================================
+   ENHANCED FOCUS STATES FOR ACCESSIBILITY
+   ============================================== */
+.neumorph-btn:focus,
+.neumorph-nav-link:focus,
+.neumorph-close-btn:focus,
+.neumorph-fab-button:focus {
+  outline: 3px solid rgba(34, 102, 147, 0.6);
+  outline-offset: 3px;
+}
+
+/* ==============================================
+   RESPONSIVE DESIGN
+   ============================================== */
+@media (max-width: 768px) {
+  .neumorph-title {
+    font-size: 2.5rem;
+  }
+
+  .neumorph-btn {
+    padding: 10px 20px;
+    font-size: 12px;
+  }
+
+  .neumorph-card {
+    padding: 24px;
+    border-radius: 16px;
+  }
+
+  .neumorph-card-icon {
+    font-size: 36px;
+  }
+
+  .neumorph-card-title {
+    font-size: 20px;
+  }
+}
+
+/* ==============================================
+   PRINT STYLES
+   ============================================== */
+@media print {
+  .neumorph-btn,
+  .neumorph-card,
+  .neumorph-feature-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    background: white !important;
+    color: black !important;
+    backdrop-filter: none !important;
+  }
+
+  *::before,
+  *::after {
+    display: none !important;
+  }
+}
+
+/* ==============================================
+   PERFORMANCE OPTIMIZATIONS
+   ============================================== */
+.neumorph-floating-shape,
+.neumorph-particle,
+.neumorph-wave,
+.neumorph-card,
+.neumorph-btn,
+.neumorph-feature-card {
+  will-change: transform, box-shadow, filter;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* ==============================================
+   REDUCED MOTION SUPPORT
+   ============================================== */
+@media (prefers-reduced-motion: reduce) {
+  .neumorph-float,
+  .neumorph-particle,
+  .neumorph-wave,
+  .neumorph-layout-wrapper::before,
+  .neumorph-layout-wrapper::after,
+  .neumorph-grid,
+  .neumorph-gradient,
+  .neumorph-breathing {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
