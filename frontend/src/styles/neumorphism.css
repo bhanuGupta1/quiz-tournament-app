@@ -1,0 +1,89 @@
+/* neumorphism.css - COMPLETE MASCULINE Futuristic Neumorphism with Boyish Colors */
+
+/* ==============================================
+   FUTURISTIC BASE LAYOUT STYLES
+   ============================================== */
+.neumorph-layout-wrapper {
+  min-height: 100vh;
+  /* Enhanced futuristic gradient background with masculine colors */
+  background: linear-gradient(145deg, #e0e0e5, #f0f0f3);
+  color: #222;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* ELITE: Futuristic glow aura with masculine quantum shift */
+.neumorph-layout-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(34, 102, 147, 0.12),
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  animation: neumorph-quantumShift 15s ease-in-out infinite;
+}
+
+@keyframes neumorph-quantumShift {
+  0%,
+  100% {
+    background: radial-gradient(
+      circle at center,
+      rgba(34, 102, 147, 0.12),
+      transparent 70%
+    );
+    filter: hue-rotate(0deg);
+  }
+  25% {
+    background: radial-gradient(
+      circle at 80% 20%,
+      rgba(0, 150, 136, 0.15),
+      transparent 70%
+    );
+    filter: hue-rotate(30deg);
+  }
+  50% {
+    background: radial-gradient(
+      circle at 20% 80%,
+      rgba(79, 172, 254, 0.18),
+      transparent 70%
+    );
+    filter: hue-rotate(60deg);
+  }
+  75% {
+    background: radial-gradient(
+      circle at 60% 40%,
+      rgba(96, 125, 139, 0.14),
+      transparent 70%
+    );
+    filter: hue-rotate(90deg);
+  }
+}
+
+.neumorph-layout-content {
+  background: transparent;
+}
+
+.neumorph-login-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(145deg, #e0e0e5, #f0f0f3);
+  color: #222;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ==============================================
+   ELITE BACKGROUND EFFECTS - MASCULINE COLORS
+   ============================================== */
+
+/* Quantum Grid with Masculine Animation */
+.neumorph-grid {
+  background-image:
+    linear-gradient(rgba(34, 102, 147, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 102, 147, 0.12) 1px, transparent 1px),
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(0, 150, 136, 0.08),
