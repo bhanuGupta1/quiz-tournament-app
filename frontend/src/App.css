@@ -942,4 +942,89 @@ main {
   overflow: hidden;
 }
 
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-500), var(--secondary-500));
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+
+.stat-value {
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  margin: var(--space-4) 0;
+  background: linear-gradient(135deg, var(--primary-600), var(--secondary-600));
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Status Badges */
+.status-badge {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: var(--shadow-sm);
+}
+
+.status-upcoming { 
+  background: linear-gradient(135deg, var(--success-500), var(--success-600));
+}
+
+.status-ongoing { 
+  background: linear-gradient(135deg, var(--warning-500), var(--warning-600));
+}
+
+.status-past { 
+  background: linear-gradient(135deg, var(--gray-500), var(--gray-600));
+}
+
+/* Leaderboard */
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-8);
+  background: white;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--gray-200);
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: var(--space-5);
+  border-bottom: 1px solid var(--gray-100);
+  text-align: left;
+}
+
+.leaderboard-table th {
+  background: linear-gradient(135deg, var(--gray-50), var(--gray-100));
+  font-weight: 700;
+  color: var(--gray-800);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.leaderboard-table tr:hover {
+  background: var(--primary-50);
+}
+
+.leaderboard-table tr:last-child td {
+  border-bottom: none;
+}
+
 }
