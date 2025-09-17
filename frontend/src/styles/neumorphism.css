@@ -1427,3 +1427,93 @@
 }
 
 .neumorph-social-links {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.neumorph-social-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(240, 240, 243, 0.95);
+  border: 2px solid rgba(34, 102, 147, 0.3);
+  border-radius: 8px;
+  color: #2266bb;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 12px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  box-shadow:
+    4px 4px 8px rgba(163, 177, 198, 0.6),
+    -4px -4px 8px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-social-link:hover {
+  transform: translateY(-2px) scale(1.1);
+  box-shadow:
+    6px 6px 12px rgba(163, 177, 198, 0.7),
+    -6px -6px 12px rgba(255, 255, 255, 0.9),
+    0 0 15px rgba(34, 102, 147, 0.4);
+}
+
+.neumorph-social-glow {
+  position: absolute;
+  inset: -2px;
+  background: #2266bb;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.neumorph-social-link:hover .neumorph-social-glow {
+  opacity: 0.3;
+}
+
+.neumorph-footer-bottom {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(34, 102, 147, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.neumorph-footer-copyright {
+  color: #888;
+  font-size: 12px;
+  font-family: "Inter", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.neumorph-footer-made-by {
+  color: #666;
+  font-size: 12px;
+}
+
+@media (min-width: 768px) {
+  .neumorph-footer-bottom {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+/* ==============================================
+   MASCULINE FLOATING SHAPES
+   ============================================== */
+
+.neumorph-float {
+  animation: neumorph-floatAnimation 8s ease-in-out infinite;
+}
+
+@keyframes neumorph-floatAnimation {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
