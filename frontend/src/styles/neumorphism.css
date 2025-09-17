@@ -1070,3 +1070,92 @@
   border-radius: 10px;
   opacity: 0;
   transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.neumorph-logo:hover .neumorph-logo-glow {
+  opacity: 0.3;
+}
+
+/* Close Button */
+.neumorph-close-btn {
+  color: #666;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(240, 240, 243, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow:
+    4px 4px 8px rgba(163, 177, 198, 0.6),
+    -4px -4px 8px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-close-btn:hover {
+  color: #2266bb;
+  transform: scale(1.1);
+  box-shadow:
+    6px 6px 12px rgba(163, 177, 198, 0.7),
+    -6px -6px 12px rgba(255, 255, 255, 0.9),
+    0 0 15px rgba(34, 102, 147, 0.3);
+}
+
+/* User Card */
+.neumorph-user-card {
+  position: relative;
+  background: rgba(240, 240, 243, 0.95);
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  box-shadow:
+    8px 8px 16px rgba(163, 177, 198, 0.6),
+    -8px -8px 16px rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+}
+
+.neumorph-user-card:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    12px 12px 24px rgba(163, 177, 198, 0.7),
+    -12px -12px 24px rgba(255, 255, 255, 0.9),
+    0 0 20px rgba(34, 102, 147, 0.3);
+}
+
+.neumorph-user-card-glow {
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(45deg, #2266bb, #009688, #2266bb);
+  border-radius: 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.neumorph-user-card:hover .neumorph-user-card-glow {
+  opacity: 0.4;
+}
+
+.neumorph-user-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  background: rgba(240, 240, 243, 0.95);
+  border: 2px solid #2266bb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #2266bb;
+  box-shadow:
+    4px 4px 8px rgba(163, 177, 198, 0.6),
+    -4px -4px 8px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-avatar-glow {
+  position: absolute;
+  inset: -2px;
