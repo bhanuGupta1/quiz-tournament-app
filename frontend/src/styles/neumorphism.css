@@ -1874,3 +1874,92 @@
     40px 40px 80px rgba(163, 177, 198, 0.9),
     -40px -40px 80px rgba(255, 255, 255, 1),
     0 0 80px rgba(34, 102, 147, 0.4);
+}
+
+.neumorph-cta-glow {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  right: -6px;
+  bottom: -6px;
+  background: linear-gradient(
+    45deg,
+    #2266bb,
+    #009688,
+    #4facfe,
+    #1976d2,
+    #2266bb
+  );
+  background-size: 500% 500%;
+  opacity: 0.4;
+  animation: neumorph-ctaGlow 12s ease infinite;
+  z-index: -1;
+  border-radius: 38px;
+}
+
+@keyframes neumorph-ctaGlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  25% {
+    background-position: 25% 25%;
+    filter: hue-rotate(30deg) brightness(1.1);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: hue-rotate(60deg) brightness(0.9);
+  }
+  75% {
+    background-position: 75% 75%;
+    filter: hue-rotate(90deg) brightness(1.05);
+  }
+}
+
+/* ==============================================
+   ENHANCED BUTTON TEXT COMPONENTS
+   ============================================== */
+
+.neumorph-btn-text {
+  position: relative;
+  z-index: 2;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+
+.neumorph-btn-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: inherit;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  border-radius: inherit;
+  filter: blur(8px);
+  z-index: -1;
+}
+
+.neumorph-btn:hover .neumorph-btn-glow {
+  opacity: 0.6;
+}
+
+/* ==============================================
+   ENHANCED STATUS INDICATORS
+   ============================================== */
+
+.neumorph-status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  position: relative;
+  background: rgba(240, 240, 243, 0.95);
+  box-shadow:
+    inset 3px 3px 6px rgba(163, 177, 198, 0.6),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.8);
+  animation: neumorph-quantumPulse 3s infinite;
+}
+
