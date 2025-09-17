@@ -802,3 +802,92 @@
 @keyframes neonQuantumPulse {
   0%,
   100% {
+    opacity: 0.6;
+    filter: blur(0px) hue-rotate(0deg);
+    background-position: 0% 50%;
+  }
+  50% {
+    opacity: 1;
+    filter: blur(1px) hue-rotate(90deg);
+    background-position: 100% 50%;
+  }
+}
+
+/* ==============================================
+   ELITE ENHANCED MAIN CONTENT AREA
+   ============================================== */
+.neumorph-main-content-wrapper {
+  background: rgba(240, 240, 243, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  min-height: 400px;
+  position: relative;
+  box-shadow:
+    inset 8px 8px 16px rgba(163, 177, 198, 0.4),
+    inset -8px -8px 16px rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+}
+
+.neumorph-main-content-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(34, 102, 147, 0.12),
+    transparent 70%
+  );
+  animation: neumorph-contentQuantumPulse 10s ease-in-out infinite;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@keyframes neumorph-contentQuantumPulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    opacity: 0.4;
+    filter: hue-rotate(60deg);
+  }
+}
+
+/* ==============================================
+   ELITE ENHANCED FORM ELEMENTS
+   ============================================== */
+.neumorph-input {
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(240, 240, 243, 0.95);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  color: #333;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow:
+    inset 8px 8px 16px rgba(163, 177, 198, 0.6),
+    inset -8px -8px 16px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-input:focus {
+  outline: none;
+  box-shadow:
+    inset 12px 12px 20px rgba(163, 177, 198, 0.7),
+    inset -12px -12px 20px rgba(255, 255, 255, 0.9),
+    0 0 20px rgba(34, 102, 147, 0.4),
+    0 0 40px rgba(34, 102, 147, 0.2);
+  border-color: rgba(34, 102, 147, 0.6);
+  transform: scale(1.02);
+}
+
+.neumorph-input::placeholder {
+  color: #888;
+  font-weight: 400;
+}
+
