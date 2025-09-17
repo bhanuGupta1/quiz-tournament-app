@@ -1963,3 +1963,93 @@
   animation: neumorph-quantumPulse 3s infinite;
 }
 
+@keyframes neumorph-quantumPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+/* Enhanced Glass Morphism Utilities */
+.neumorph-glass {
+  background: rgba(240, 240, 243, 0.85);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.neumorph-glass-strong {
+  background: rgba(240, 240, 243, 0.7);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Enhanced Utility Classes */
+.neumorph-elevated {
+  box-shadow:
+    25px 25px 50px rgba(163, 177, 198, 0.6),
+    -25px -25px 50px rgba(255, 255, 255, 0.8),
+    0 0 40px rgba(34, 102, 147, 0.2);
+}
+
+.neumorph-inset {
+  box-shadow:
+    inset 10px 10px 20px rgba(163, 177, 198, 0.6),
+    inset -10px -10px 20px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-subtle {
+  box-shadow:
+    6px 6px 12px rgba(163, 177, 198, 0.6),
+    -6px -6px 12px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-breathing {
+  animation: neumorph-quantumBreathing 4s ease-in-out infinite;
+}
+
+@keyframes neumorph-quantumBreathing {
+  0%,
+  100% {
+    filter: brightness(1) saturate(1);
+    transform: scale(1);
+  }
+  50% {
+    filter: brightness(1.05) saturate(1.1);
+    transform: scale(1.01);
+  }
+}
+
+/* ==============================================
+   TYPOGRAPHY CONSISTENCY - MASCULINE FONTS
+   ============================================== */
+
+.neumorph-layout-wrapper,
+.neumorph-layout-wrapper * {
+  font-family: "Rajdhani", "Orbitron", "Segoe UI", sans-serif !important;
+}
+
+.neumorph-layout-wrapper h1,
+.neumorph-layout-wrapper h2,
+.neumorph-layout-wrapper h3,
+.neumorph-layout-wrapper h4,
+.neumorph-layout-wrapper h5,
+.neumorph-layout-wrapper h6 {
+  font-family: "Orbitron", "Rajdhani", monospace !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.neumorph-btn,
+.neumorph-nav-link,
+.neumorph-footer-heading {
+  font-family: "Rajdhani", "Orbitron", monospace !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
