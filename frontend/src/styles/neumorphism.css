@@ -1159,3 +1159,93 @@
 .neumorph-avatar-glow {
   position: absolute;
   inset: -2px;
+  background: #2266bb;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.neumorph-user-avatar:hover .neumorph-avatar-glow {
+  opacity: 0.3;
+}
+
+.neumorph-user-name {
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+  margin: 0;
+}
+
+.neumorph-user-email {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+}
+
+.neumorph-user-role {
+  font-size: 10px;
+  color: #2266bb;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Navigation Links */
+.neumorph-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #666;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  background: rgba(240, 240, 243, 0.5);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    4px 4px 8px rgba(163, 177, 198, 0.4),
+    -4px -4px 8px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-nav-link:hover,
+.neumorph-nav-link.active {
+  color: #2266bb;
+  transform: translateX(4px);
+  box-shadow:
+    8px 8px 16px rgba(163, 177, 198, 0.6),
+    -8px -8px 16px rgba(255, 255, 255, 0.9),
+    0 0 15px rgba(34, 102, 147, 0.2);
+}
+
+.neumorph-nav-link-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #2266bb, #009688, #2266bb);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.neumorph-nav-link:hover .neumorph-nav-link-glow,
+.neumorph-nav-link.active .neumorph-nav-link-glow {
+  opacity: 0.2;
+}
+
+.neumorph-nav-icon {
+  width: 20px;
+  height: 20px;
+  color: currentColor;
+}
+
+/* Sign Out Button */
+.neumorph-signout-btn {
