@@ -445,3 +445,92 @@
 
 .neumorph-btn-outline {
   background: rgba(240, 240, 243, 0.95);
+  backdrop-filter: blur(15px);
+  border: 2px solid #2266bb;
+  color: #2266bb;
+  box-shadow:
+    6px 6px 12px rgba(163, 177, 198, 0.4),
+    -6px -6px 12px rgba(255, 255, 255, 0.8);
+}
+
+.neumorph-btn-red {
+  background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+  color: white;
+  box-shadow:
+    8px 8px 16px rgba(211, 47, 47, 0.4),
+    -8px -8px 16px rgba(255, 255, 255, 0.8),
+    0 0 20px rgba(211, 47, 47, 0.3);
+}
+
+.neumorph-btn-dashboard {
+  background: linear-gradient(135deg, #ff8a65 0%, #ff7043 100%);
+  color: white;
+  font-size: 18px;
+  padding: 20px 40px;
+  border-radius: 16px;
+  box-shadow:
+    15px 15px 30px rgba(255, 112, 67, 0.4),
+    -15px -15px 30px rgba(255, 255, 255, 0.8),
+    0 0 25px rgba(255, 112, 67, 0.3);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.neumorph-btn-dashboard:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow:
+    20px 20px 40px rgba(255, 112, 67, 0.6),
+    -20px -20px 40px rgba(255, 255, 255, 1),
+    0 0 40px rgba(255, 112, 67, 0.5);
+}
+
+/* ==============================================
+   ELITE CARDS WITH MASCULINE QUANTUM EFFECTS
+   ============================================== */
+.neumorph-card {
+  position: relative;
+  background: rgba(240, 240, 243, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 32px;
+  border-radius: 20px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow:
+    20px 20px 40px rgba(163, 177, 198, 0.6),
+    -20px -20px 40px rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+}
+
+/* ELITE: Glass Reflection Overlay */
+.neumorph-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30%;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* ELITE: Masculine Quantum Scanline Effect */
+.neumorph-card::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(34, 102, 147, 0.05) 0px,
