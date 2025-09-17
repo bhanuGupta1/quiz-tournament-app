@@ -713,3 +713,92 @@
 
 /* ==============================================
    ELITE HOLOGRAPHIC UI MODE
+   ============================================== */
+.neumorph-holographic {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 102, 147, 0.15),
+    rgba(0, 150, 136, 0.15),
+    rgba(79, 172, 254, 0.12)
+  );
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 12px 40px rgba(34, 102, 147, 0.25),
+    0 -12px 40px rgba(0, 150, 136, 0.25),
+    inset 0 0 50px rgba(255, 255, 255, 0.2);
+  animation: neumorph-holographicQuantum 12s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes neumorph-holographicQuantum {
+  0%,
+  100% {
+    background: linear-gradient(
+      135deg,
+      rgba(34, 102, 147, 0.15),
+      rgba(0, 150, 136, 0.15),
+      rgba(79, 172, 254, 0.12)
+    );
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  33% {
+    background: linear-gradient(
+      135deg,
+      rgba(0, 150, 136, 0.18),
+      rgba(79, 172, 254, 0.15),
+      rgba(34, 102, 147, 0.12)
+    );
+    filter: hue-rotate(30deg) brightness(1.1);
+  }
+  66% {
+    background: linear-gradient(
+      135deg,
+      rgba(79, 172, 254, 0.16),
+      rgba(34, 102, 147, 0.18),
+      rgba(0, 150, 136, 0.14)
+    );
+    filter: hue-rotate(60deg) brightness(0.95);
+  }
+}
+
+/* ==============================================
+   ELITE NEON BORDER ANIMATION - MASCULINE
+   ============================================== */
+.neon-border {
+  position: relative;
+  z-index: 1;
+}
+
+.neon-border::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid transparent;
+  background: linear-gradient(
+      45deg,
+      #2266bb,
+      #009688,
+      #4facfe,
+      #1976d2,
+      #2266bb
+    )
+    border-box;
+  background-size: 400% 400%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) padding-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  border-radius: inherit;
+  animation: neonQuantumPulse 6s infinite;
+  z-index: -1;
+}
+
+@keyframes neonQuantumPulse {
+  0%,
+  100% {
